@@ -30,7 +30,7 @@
                         <v-spacer></v-spacer>
                         <v-menu content-class="book-menu" rounded location="bottom end" :offset="[0, -5]">
                             <template v-slot:activator="{ props }">
-                                <v-btn icon v-bind="props"><v-icon>mdi-dots-horizontal</v-icon></v-btn>
+                                <v-btn icon class="compact-action-button" v-bind="props"><v-icon>mdi-dots-horizontal</v-icon></v-btn>
                             </template>
                             <v-list class="pa-0" density="compact">
                                 <v-list-item @click="loadBookWordCounts()"><v-list-item-title>Load word counts</v-list-item-title></v-list-item>
@@ -40,7 +40,7 @@
                                 <v-list-item @click="showDeleteBookDialog()"><v-list-item-title>Delete</v-list-item-title></v-list-item>
                             </v-list>
                         </v-menu>
-                        <v-btn icon @click.stop="closeBook"><v-icon>mdi-close</v-icon></v-btn>
+                        <v-btn icon class="compact-action-button" @click.stop="closeBook"><v-icon>mdi-close</v-icon></v-btn>
                     </v-card-title>
 
                     <!-- Word counts loading animation -->

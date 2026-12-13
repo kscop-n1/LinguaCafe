@@ -251,7 +251,7 @@
                         <v-btn 
                             v-if="word.type == 'word'"
                             icon
-                            class="table-action-button"
+                            class="table-action-button compact-action-button"
                             title="Edit"
                             @click="editItem(word.id, 'Word')"
                         >
@@ -260,7 +260,7 @@
                         <v-btn 
                             v-else
                             icon
-                            class="table-action-button"
+                            class="table-action-button compact-action-button"
                             title="Edit"
                             @click="editItem(word.id, 'Phrase')"
                         >
