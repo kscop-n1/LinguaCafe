@@ -80,6 +80,13 @@ class UserController extends Controller {
         ])) {
             $request->session()->regenerate();
             Auth::logoutOtherDevices($password);
+
+            // Laravel 12 records the password hash at login, before the rehash above.
+            // Keep this session current while auth.session rejects older devices.
+            $request->session()->put(
+                'password_hash_' . Auth::getDefaultDriver(),
+                Auth::hashPasswordForCookie(Auth::user()->getAuthPassword())
+            );
  
             return response()->json('User has been logged in successfully.', 200);
         } else {
