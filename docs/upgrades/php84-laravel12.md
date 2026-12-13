@@ -37,6 +37,16 @@ No database migration is added. Verification creates the base schema with the
 base revision's exact Laravel 11 lock file, preserves fixture data, then runs
 `php artisan migrate --force` under the upgraded runtime.
 
+## Session compatibility
+
+Laravel 12's session guard writes the password hash during login. The existing
+login controller then calls `logoutOtherDevices`, which rehashes the password.
+Refresh the current session's hash through `Auth::hashPasswordForCookie` after
+that call so `auth.session` accepts the new login and still rejects older
+sessions. Regression coverage exercises a fresh guard on subsequent requests,
+stale-session rejection and invalid-password access denial. The runtime smoke
+also uses separate HTTP requests and browser rendering.
+
 ## Verification
 
 Use MySQL 8.0 and the project Compose files with isolated storage, a unique
