@@ -230,7 +230,7 @@ class VueMigrationStaticTest extends TestCase
 
         $appScss = file_get_contents(base_path("resources/sass/app.scss"));
         $this->assertMatchesRegularExpression(
-            '/\.table-action-button\.v-btn\s*\{[^}]*width:\s*32px\s*!important;[^}]*height:\s*32px\s*!important;[^}]*flex:\s*0 0 32px;[^}]*aspect-ratio:\s*1;/s',
+            '/\.compact-action-button\.v-btn,\s*\.table-action-button\.v-btn\s*\{[^}]*width:\s*32px\s*!important;[^}]*height:\s*32px\s*!important;[^}]*flex:\s*0 0 32px;[^}]*aspect-ratio:\s*1;/s',
             $appScss
         );
         $this->assertMatchesRegularExpression(
@@ -239,9 +239,15 @@ class VueMigrationStaticTest extends TestCase
         );
         $this->assertGreaterThanOrEqual(
             2,
-            substr_count($appScss, ':not(.table-action-button):not(.vertical-toolbar-button)'),
+            substr_count($appScss, ':not(.table-action-button):not(.compact-action-button):not(.vertical-toolbar-button)'),
             'Global desktop and mobile text-button rules must not override shared icon-button geometry.'
         );
+
+        $this->assertStringContainsString(
+            'class="compact-action-button"',
+            file_get_contents(base_path("resources/js/components/Library/Book.vue"))
+        );
+        $this->assertStringNotContainsString('.v-btn--icon {', $appScss);
 
         $this->assertStringContainsString("vertical-toolbar-button", file_get_contents(base_path("resources/js/components/Review/Review.vue")));
         $this->assertStringContainsString("vertical-toolbar-button", file_get_contents(base_path("resources/js/components/TextReader/TextReader.vue")));

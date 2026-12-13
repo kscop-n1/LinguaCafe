@@ -5,7 +5,7 @@
                 <v-icon class="mr-2">mdi-logout</v-icon>
                 <span class="text-h5">Logout</span>
                 <v-spacer></v-spacer>
-                <v-btn icon @click="close">
+                <v-btn icon class="compact-action-button" @click="close">
                     <v-icon>mdi-close</v-icon>
                 </v-btn>
             </v-card-title>

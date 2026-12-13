@@ -5,7 +5,7 @@
                 <v-icon class="mr-2" color="error">mdi-alert-circle</v-icon>
                 <span class="text-h5">Delete phrase</span>
                 <v-spacer></v-spacer>
-                <v-btn icon @click="close">
+                <v-btn icon class="compact-action-button" @click="close">
                     <v-icon>mdi-close</v-icon>
                 </v-btn>
             </v-card-title>
