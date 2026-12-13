@@ -6,7 +6,7 @@
                 <span class="text-h5">Install language</span>
                 
                 <v-spacer></v-spacer>
-                <v-btn icon @click="close" :disabled="installing">
+                <v-btn icon class="compact-action-button" @click="close" :disabled="installing">
                     <v-icon>mdi-close</v-icon>
                 </v-btn>
             </v-card-title>

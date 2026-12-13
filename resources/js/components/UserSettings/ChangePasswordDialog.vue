@@ -4,7 +4,7 @@
             <v-card-title>
                 <v-icon class="mr-2">mdi-lock-reset</v-icon>Change password
                 <v-spacer></v-spacer>
-                <v-btn icon @click="close"> 
+                <v-btn icon class="compact-action-button" @click="close">
                     <v-icon>mdi-close</v-icon>
                 </v-btn>
             </v-card-title>

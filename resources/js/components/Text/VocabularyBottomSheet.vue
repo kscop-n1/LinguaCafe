@@ -201,16 +201,16 @@
             <div class="w-100 d-flex justify-space-around mb-2">
                 <!-- Main tab -->
                 <template v-if="tab === 0">
-                    <v-btn icon @click="addSelectedWordToAnki"><v-icon>mdi-cards</v-icon></v-btn>
-                    <v-btn icon :disabled="!$props.textToSpeechAvailable" @click="textToSpeech"><v-icon>mdi-bullhorn</v-icon></v-btn>
-                    <v-btn icon :disabled="!inflections.length" @click="tab = 1;"><v-icon>mdi-list-box</v-icon></v-btn>
+                    <v-btn icon class="compact-action-button" @click="addSelectedWordToAnki"><v-icon>mdi-cards</v-icon></v-btn>
+                    <v-btn icon class="compact-action-button" :disabled="!$props.textToSpeechAvailable" @click="textToSpeech"><v-icon>mdi-bullhorn</v-icon></v-btn>
+                    <v-btn icon class="compact-action-button" :disabled="!inflections.length" @click="tab = 1;"><v-icon>mdi-list-box</v-icon></v-btn>
                 </template>
 
                 <!-- Back arrow on other tabs -->
                 <template v-else>
-                    <v-btn disabled icon><v-icon>mdi-cards</v-icon></v-btn>
-                    <v-btn disabled icon><v-icon>mdi-bullhorn</v-icon></v-btn>
-                    <v-btn icon @click="tab = 0;" title="Back"><v-icon>mdi-arrow-left</v-icon></v-btn>
+                    <v-btn disabled icon class="compact-action-button"><v-icon>mdi-cards</v-icon></v-btn>
+                    <v-btn disabled icon class="compact-action-button"><v-icon>mdi-bullhorn</v-icon></v-btn>
+                    <v-btn icon class="compact-action-button" @click="tab = 0;" title="Back"><v-icon>mdi-arrow-left</v-icon></v-btn>
                 </template>
             </div>
 

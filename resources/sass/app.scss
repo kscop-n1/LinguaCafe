@@ -198,6 +198,7 @@
     white-space: nowrap;
 }
 
+.compact-action-button.v-btn,
 .table-action-button.v-btn {
     width: 32px !important;
     height: 32px !important;
@@ -212,6 +213,7 @@
     border-radius: 50% !important;
 }
 
+.compact-action-button .v-btn__content,
 .table-action-button .v-btn__content {
     width: 32px;
     height: 32px;
@@ -220,6 +222,7 @@
     justify-content: center;
 }
 
+.compact-action-button .v-icon,
 .table-action-button .v-icon {
     font-size: 18px;
 }
@@ -685,7 +688,7 @@ div.v-bottom-navigation{
 div.v-btn,
 button.v-btn,
 a.v-btn {
-    &:not(.toolbar-button):not(.stage-button):not(.table-action-button):not(.vertical-toolbar-button) {
+    &:not(.toolbar-button):not(.stage-button):not(.table-action-button):not(.compact-action-button):not(.vertical-toolbar-button) {
         text-decoration: none !important;
         text-transform: unset !important;
         padding-left: 18px !important;
@@ -697,7 +700,7 @@ a.v-btn {
 div.v-btn.primary, div.v-btn.success, div.v-btn.error, div.v-btn.info, div.v-btn.purple,
 button.v-btn.primary, button.v-btn.success, button.v-btn.error, button.v-btn.info, button.v-btn.purple,
 a.v-btn.primary, a.v-btn.success, a.v-btn.error , a.v-btn.info, a.v-btn.purple {
-&:not(.toolbar-button):not(.stage-button):not(.table-action-button):not(.vertical-toolbar-button):not(.v-btn--router){
+&:not(.toolbar-button):not(.stage-button):not(.table-action-button):not(.compact-action-button):not(.vertical-toolbar-button):not(.v-btn--router){
         color: #ffffff;
 
         span {
@@ -764,7 +767,7 @@ div.v-data-table {
     div.v-btn.primary, div.v-btn.success, div.v-btn.error, div.v-btn.info, div.v-btn.purple,
     button.v-btn.primary, button.v-btn.success, button.v-btn.error, button.v-btn.info, button.v-btn.purple,
     a.v-btn.primary, a.v-btn.success, a.v-btn.error , a.v-btn.info, a.v-btn.purple {
-        &:not(.toolbar-button):not(.stage-button):not(.table-action-button):not(.vertical-toolbar-button) {
+        &:not(.toolbar-button):not(.stage-button):not(.table-action-button):not(.compact-action-button):not(.vertical-toolbar-button) {
             i {
                 margin-top: 0px;
             }

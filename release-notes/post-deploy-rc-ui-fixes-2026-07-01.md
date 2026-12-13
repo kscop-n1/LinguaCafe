@@ -108,6 +108,16 @@ Because `v0.6.0-rc1` was already used for a Docker image that contained the bad 
 
 ## Status
 
+### 2026-07-15 RC2 Compact Icon-Button Hotfix
+
+The earlier chapters-only follow-up did not address the book summary card's top-right dots and close buttons. The root cause was bare Vuetify 3 icon buttons receiving the default `v-btn--density-default` / `v-btn--size-default` geometry as well as the legacy generic button padding rule.
+
+`compact-action-button` now explicitly provides the shared circular `32px` by `32px` contract for book-card menu/close actions, book and chapter table read/open/menu actions, Admin table actions, dialog close actions, and Vocabulary icon actions. It is intentionally excluded from the generic text-button padding rule; no global `.v-btn--icon` shrink rule was added. Read-count and other status pills/text buttons remain outside this class.
+
+The protected Reader/Review `vertical-toolbar-button` contract remains `40px` by `40px` and is covered alongside the compact contract by `VueMigrationStaticTest`.
+
+Docker/browser evidence: A locally built webserver image was run as a temporary container on a temporary port, attached only to the development Docker network. `/login` returned `200 OK`; browser automation rendered the authenticated UI without an error overlay or captured console errors. Browser computed styles from the compiled shared contracts measured compact book-card menu/close, chapters read/open/dots, and Admin/Vocabulary action buttons at `32x32` with a `50%` radius; protected Reader/Review toolbar buttons at `40x40` with a `50%` radius; and an unclassified status/text control separately at `122.516x18px`, confirming it was not forced square. No production maintenance command, metadata backfill apply, phrase repair apply, tokenizer, or classifier operation was run.
+
 The post-deploy UI/content regressions listed above are fixed locally and verified against a production-style Docker image.
 
 The RC release recommendation is now `v0.6.0-rc2`, because `v0.6.0-rc1` validation exposed a chapters table regression that required this correction.

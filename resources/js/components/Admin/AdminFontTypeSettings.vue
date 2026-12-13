@@ -58,7 +58,7 @@
                     rounded 
                     variant="flat" 
                     icon
-                    class="table-action-button"
+                    class="table-action-button compact-action-button"
                     @click="editFont(item.index)"
                 >
                     <v-icon>mdi-pencil</v-icon>
@@ -70,7 +70,7 @@
                     rounded 
                     variant="flat" 
                     icon
-                    class="table-action-button"
+                    class="table-action-button compact-action-button"
                     color="error"
                     @click="deleteFont(item.index)"
                 >

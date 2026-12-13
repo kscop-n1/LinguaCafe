@@ -58,7 +58,7 @@
                 <template v-slot:item.actions="{ item }">
                     <v-btn
                         icon
-                        class="table-action-button"
+                        class="table-action-button compact-action-button"
                         title="Edit"
                         @click="editUser(item)"
                     >
