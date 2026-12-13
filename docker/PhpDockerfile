@@ -6,7 +6,7 @@ RUN npm ci
 COPY ./ /build
 RUN npm run prod
 
-FROM php:8.2-apache
+FROM php:8.4-apache
 
 RUN apt-get update \
     && apt-get install --no-install-recommends -y \

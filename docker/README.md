@@ -7,7 +7,7 @@ This directory contains the Docker configuration scripts used to build and orche
 ## 1. Directory Structure
 
 * [PhpDockerfile](file:///c:/q/git/linguacafe/LinguaCafe/docker/PhpDockerfile) & [PhpDockerfileDev](file:///c:/q/git/linguacafe/LinguaCafe/docker/PhpDockerfileDev): Docker builds for the Laravel runtime.
-  * Extends standard `php:8.2-apache`.
+  * Extends standard `php:8.4-apache`.
   * Installs core utilities (`curl`, `zip`, `unzip`, `sqlite3`, `supervisor`, `default-mysql-client`).
   * Configures PHP parameters (`memory_limit = 500M`, `post_max_size = 500M`, `max_execution_time = 600`) to support large book imports.
   * Copies virtual host maps [vhost.conf](file:///c:/q/git/linguacafe/LinguaCafe/docker/vhost.conf) and runs Artisan optimization.
