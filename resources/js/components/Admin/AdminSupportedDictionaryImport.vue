@@ -9,7 +9,7 @@
         <v-card-title>
             <span class="text-h5">Dictionary import</span>
             <v-spacer></v-spacer>
-            <v-btn icon @click="close" :disabled="importing"> 
+            <v-btn icon class="compact-action-button" @click="close" :disabled="importing">
                 <v-icon>mdi-close</v-icon>
             </v-btn>
         </v-card-title>

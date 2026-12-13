@@ -6,7 +6,7 @@
                 <span class="text-h5">Uninstall languages</span>
                 
                 <v-spacer></v-spacer>
-                <v-btn icon @click="close" :disabled="uninstalling">
+                <v-btn icon class="compact-action-button" @click="close" :disabled="uninstalling">
                     <v-icon>mdi-close</v-icon>
                 </v-btn>
             </v-card-title>

@@ -4,7 +4,7 @@
             <v-card-title>
                 <span class="text-h5">Reset text styling</span>
                 <v-spacer></v-spacer>
-                <v-btn icon @click="close">
+                <v-btn icon class="compact-action-button" @click="close">
                     <v-icon>mdi-close</v-icon>
                 </v-btn>
             </v-card-title>
