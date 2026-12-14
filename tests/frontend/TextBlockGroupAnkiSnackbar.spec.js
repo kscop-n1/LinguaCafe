@@ -18,7 +18,7 @@ function text() {
     };
 }
 
-function mountGroup(ankiSettings) {
+function mountGroup(ankiSettings, theme = 'light') {
     vi.stubGlobal('axios', {
         get: vi.fn((url) => Promise.resolve({
             data: url === '/settings/get-anki-settings' ? ankiSettings : false,
@@ -37,10 +37,12 @@ function mountGroup(ankiSettings) {
 
     return mount(TextBlockGroup, {
         attachTo: document.body,
-        props: { language: 'spanish', theme: 'light', _text: text(), fontSize: 16 },
+        props: { language: 'spanish', theme, _text: text(), fontSize: 16 },
         global: {
             plugins: [createVuetify({ components }), store],
             stubs: {
+                // Use the real Vuetify button: the close control must work as a button.
+                'v-btn': components.VBtn,
                 'delete-phrase-dialog': passthrough,
                 'vocabulary-side-box': passthrough,
                 'vocabulary-box': passthrough,
@@ -103,10 +105,24 @@ describe('TextBlockGroup Anki snackbar', () => {
 
         expect(document.querySelector('.anki-snackbar').textContent).toContain('Anki error');
 
-        wrapper.vm.removeSnackbar(7);
+        const closeButton = document.querySelector('.anki-snackbar .v-btn');
+        expect(closeButton.getAttribute('aria-label')).toBe('Close');
+        closeButton.click();
         await flushPromises();
 
         expect(wrapper.vm.snackBars).toHaveLength(0);
+        expect(document.querySelector('.anki-snackbar')).toBeNull();
+        wrapper.unmount();
+    });
+
+    it('renders the snackbar in the dark theme', async () => {
+        const wrapper = mountGroup({ ankiAutoAddCards: false, ankiShowNotifications: true }, 'dark');
+        wrapper.vm.snackBars.push({ id: 3, content: 'word', type: 'success' });
+        await flushPromises();
+
+        const snackbar = document.querySelector('.anki-snackbar');
+        expect(snackbar.classList.contains('v-theme--dark')).toBe(true);
+        expect(snackbar.textContent).toContain('Added to anki');
         wrapper.unmount();
     });
 });

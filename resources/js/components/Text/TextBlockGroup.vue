@@ -37,8 +37,8 @@
                 <template v-if="snackBar.type =='update success'">Updated in anki</template>
 
                 <v-spacer />
-                <v-btn icon class="compact-action-button">
-                    <v-icon @click="removeSnackbar(snackBar.id)">mdi-close</v-icon>
+                <v-btn icon class="compact-action-button" aria-label="Close" @click="removeSnackbar(snackBar.id)">
+                    <v-icon>mdi-close</v-icon>
                 </v-btn>
             </div>
             <div class="py-2 px-4">
