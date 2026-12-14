@@ -8,8 +8,7 @@
             overflow: visible;
         }
 
-        .v-stepper-item,
-        .v-stepper-step {
+        .v-stepper-item {
             align-self: stretch;
             min-height: 86px;
             padding-top: 10px;
@@ -17,8 +16,7 @@
             align-items: center;
         }
 
-        .v-stepper-item__content,
-        .v-stepper-step__label {
+        .v-stepper-item__content {
             margin-top: 8px;
             line-height: 1.2;
             text-align: center;
@@ -26,8 +24,7 @@
         }
 
         .v-divider {
-            align-self: flex-start;
-            margin-top: 24px;
+            align-self: center;
             min-width: 24px;
         }
     }
@@ -183,8 +180,7 @@
             row-gap: 8px;
         }
 
-        .v-stepper-item,
-        .v-stepper-step {
+        .v-stepper-item {
             flex: 1 1 30%;
             min-height: 78px;
             padding-left: 4px;
@@ -196,8 +192,8 @@
         }
     }
 
-    .v-stepper__content {
-        padding: 0px !important;
+    #import-dialog .v-stepper-window {
+        margin: 16px 0 0;
     }
 
     .website-url-input {
