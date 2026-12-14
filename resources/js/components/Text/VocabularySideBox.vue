@@ -37,6 +37,7 @@
                 <v-btn 
                     v-if="tab == 0 && inflections.length"
                     icon
+                    class="compact-action-button"
                     title="Show inflections"
                     @click="tab = 1;"
                 >
@@ -46,6 +47,7 @@
                 <v-btn 
                     v-if="tab == 0 && $props.textToSpeechAvailable"
                     icon
+                    class="compact-action-button"
                     title="Text to speech"
                     @click="textToSpeech"
                 >
@@ -56,6 +58,7 @@
                 <v-btn 
                     v-if="tab == 0 && type !== 'new-phrase'"
                     icon
+                    class="compact-action-button"
                     title="Send to anki"
                     @mouseup.stop="addSelectedWordToAnki"
                 >
@@ -66,6 +69,7 @@
                 <v-btn 
                     v-if="tab == 1"
                     icon
+                    class="compact-action-button"
                     title="Back to word"
                     @click="tab = 0;"
                 >

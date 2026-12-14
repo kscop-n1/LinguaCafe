@@ -237,17 +237,45 @@ class VueMigrationStaticTest extends TestCase
             '/\.vertical-toolbar-button\.v-btn\s*\{[^}]*width:\s*40px\s*!important;[^}]*height:\s*40px\s*!important;[^}]*flex:\s*0 0 40px;[^}]*aspect-ratio:\s*1;/s',
             $appScss
         );
-        $this->assertGreaterThanOrEqual(
-            2,
+        $this->assertSame(
+            3,
             substr_count($appScss, ':not(.table-action-button):not(.compact-action-button):not(.vertical-toolbar-button)'),
-            'Global desktop and mobile text-button rules must not override shared icon-button geometry.'
+            'All three text-button selector chains (desktop, router and mobile) must exclude the shared icon-button classes.'
         );
 
-        $this->assertStringContainsString(
-            'class="compact-action-button"',
-            file_get_contents(base_path("resources/js/components/Library/Book.vue"))
+        foreach ([
+            "resources/js/components/Dialogs/ErrorDialog.vue",
+            "resources/js/components/Library/Book.vue",
+            "resources/js/components/Text/VocabularyBottomSheet.vue",
+            "resources/js/components/Text/VocabularyBox.vue",
+            "resources/js/components/Text/VocabularySideBox.vue",
+            "resources/js/components/Vocabulary/VocabularyEditDialog.vue",
+        ] as $file) {
+            $this->assertStringContainsString(
+                'compact-action-button',
+                file_get_contents(base_path($file)),
+                $file . ' must use the compact icon-button class.'
+            );
+        }
+
+        $sideBox = file_get_contents(base_path("resources/js/components/Text/VocabularySideBox.vue"));
+        $this->assertSame(1, preg_match('/<div class="vocab-box-subheader.*?<\/div>\s*<\/div>/s', $sideBox, $header));
+        $this->assertSame(
+            5,
+            substr_count($header[0], '<v-btn'),
+            'The Vocabulary side box header has five icon actions.'
         );
-        $this->assertStringNotContainsString('.v-btn--icon {', $appScss);
+        $this->assertSame(
+            5,
+            substr_count($header[0], 'class="compact-action-button"'),
+            'Every icon action in the Vocabulary side box header must be compact.'
+        );
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/\.v-btn--icon\s*[{,]/',
+            $appScss,
+            'No global selector may target .v-btn--icon to resize icon buttons.'
+        );
 
         $this->assertStringContainsString("vertical-toolbar-button", file_get_contents(base_path("resources/js/components/Review/Review.vue")));
         $this->assertStringContainsString("vertical-toolbar-button", file_get_contents(base_path("resources/js/components/TextReader/TextReader.vue")));
