@@ -1,6 +1,5 @@
 import { DefaultLocalStorageManager } from './LocalStorageManagerService'
 import defaultThemes from './../themes';
-import { getThemeVariables } from './../themeVariables';
 
 const localStorageManager = DefaultLocalStorageManager
 
@@ -54,18 +53,15 @@ class ThemeService {
         this.setActiveTheme(vuetifyHandler, themeName === 'dark' ? 'dark' : themeName === 'eink' ? 'eink' : 'light');
     }
 
-    // Replaces the colours of a Vuetify theme. The theme's Vuetify variables
-    // (--v-hover-opacity, --v-border-opacity, ...) are kept or restored, never
-    // emptied: an empty object leaves every var(--v-*-opacity) invalid.
+    // Replaces the colours of a Vuetify theme and keeps the rest of the theme object.
+    // Vuetify merges its default theme variables (--v-hover-opacity, --v-border-opacity,
+    // ...) into every theme it creates, so spreading the existing theme keeps them;
+    // never set `variables` here, an empty object would leave var(--v-*-opacity) invalid.
     buildTheme(existingTheme, themeName, colors) {
         return {
             ...(existingTheme || {}),
             dark: themeName === 'dark',
             colors: JSON.parse(JSON.stringify(colors)),
-            variables: {
-                ...getThemeVariables(themeName),
-                ...(existingTheme?.variables || {}),
-            },
         };
     }
 

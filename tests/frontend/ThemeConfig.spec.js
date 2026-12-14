@@ -5,7 +5,6 @@ import { createVuetify } from 'vuetify';
 import vuetify from '@/vuetify';
 import defaultThemes from '@/themes';
 import defaultTextThemes from '@/textThemes';
-import { getThemeVariables, themeVariables } from '@/themeVariables';
 import ThemeService from '@/services/ThemeService';
 import { DefaultLocalStorageManager, defaultSettings } from '@/services/LocalStorageManagerService';
 
@@ -83,20 +82,13 @@ describe('Vuetify theme variables (MQ-02)', () => {
         expect(themeCss(vuetify, 'eink')).toContain('--v-border-opacity: 0.12');
     });
 
-    it('equal the defaults Vuetify ships, so a Vuetify upgrade that changes them is noticed', () => {
+    it('equal the defaults of a plain Vuetify instance, so no copy of them is kept in the app', () => {
         const plain = createVuetify();
 
-        expect(themeVariables.light).toEqual(plain.theme.themes.value.light.variables);
-        expect(themeVariables.dark).toEqual(plain.theme.themes.value.dark.variables);
-        expect(themeVariables.eink).toEqual(plain.theme.themes.value.light.variables);
-    });
-
-    it('are returned as copies, so callers cannot change the shared defaults', () => {
-        const copy = getThemeVariables('dark');
-        copy['hover-opacity'] = 1;
-
-        expect(getThemeVariables('dark')['hover-opacity']).toBe(0.04);
-        expect(getThemeVariables('unknown-theme')).toEqual(themeVariables.light);
+        expect(vuetify.theme.themes.value.light.variables).toEqual(plain.theme.themes.value.light.variables);
+        expect(vuetify.theme.themes.value.dark.variables).toEqual(plain.theme.themes.value.dark.variables);
+        expect(vuetify.theme.themes.value.eink.variables).toEqual(plain.theme.themes.value.light.variables);
+        expect(fs.existsSync(path.join(root, 'resources/js/themeVariables.js'))).toBe(false);
     });
 
     describe('after ThemeService changes the colours', () => {
@@ -127,14 +119,6 @@ describe('Vuetify theme variables (MQ-02)', () => {
                 expect(theme.dark).toBe(name === 'dark');
                 expect(themeCss(handler, name)).toContain('--v-hover-opacity');
             }
-        });
-
-        it('setThemeColors restores the variables of a theme that lost them', () => {
-            handler.theme.themes.value.dark = { dark: true, colors: defaultThemes.dark, variables: {} };
-
-            ThemeService.setThemeColors(handler, 'dark', defaultThemes.dark);
-
-            expect(handler.theme.themes.value.dark.variables).toEqual(themeVariables.dark);
         });
 
         it('setThemeColors keeps a variable that was customised', () => {
