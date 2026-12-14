@@ -9,6 +9,9 @@ import path from 'node:path';
 import ImportDialog from '../../resources/js/components/Library/Import/ImportDialog.vue';
 import ImportPlainTextSource from '../../resources/js/components/Library/Import/ImportSource/ImportPlainTextSource.vue';
 import ImportWebsiteSource from '../../resources/js/components/Library/Import/ImportSource/ImportWebsiteSource.vue';
+import ImportTextFileSource from '../../resources/js/components/Library/Import/ImportSource/ImportTextFileSource.vue';
+import ImportSubtitleFileSource from '../../resources/js/components/Library/Import/ImportSource/ImportSubtitleFileSource.vue';
+import ImportEbookFileSource from '../../resources/js/components/Library/Import/ImportSource/ImportEbookFileSource.vue';
 import ImportLibraryOptions from '../../resources/js/components/Library/Import/ImportLibraryOptions.vue';
 import ImportOptions from '../../resources/js/components/Library/Import/ImportOptions.vue';
 import AdminExternalDictionaryImport from '../../resources/js/components/Admin/AdminExternalDictionaryImport.vue';
@@ -266,6 +269,7 @@ describe('Import text sources', () => {
 
     it('website text source reports edited text without any key event', async () => {
         const wrapper = mountWithVuetify(ImportWebsiteSource, { props: { language: 'spanish' } });
+        wrapper.vm.url = 'https://example.com/article';
         wrapper.vm.websiteRequestStatus = 'success';
         await flushPromises();
 
@@ -274,6 +278,91 @@ describe('Import text sources', () => {
         expect(wrapper.emitted('text-selected').at(-1)).toEqual([
             { text: 'Texto de la web', isImportSourceValid: true },
         ]);
+
+        wrapper.unmount();
+    });
+});
+
+describe('Import sources reject invalid input', () => {
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('website source is not valid for an invalid url even when text is present', async () => {
+        const wrapper = mountWithVuetify(ImportWebsiteSource, { props: { language: 'spanish' } });
+        wrapper.vm.url = 'not a url';
+        wrapper.vm.websiteRequestStatus = 'success';
+        await flushPromises();
+
+        const textarea = wrapper.find('textarea');
+        textarea.element.value = 'Texto de la web';
+        await textarea.trigger('input');
+
+        expect(wrapper.emitted('text-selected').at(-1)).toEqual([
+            { text: '', isImportSourceValid: false },
+        ]);
+
+        wrapper.unmount();
+    });
+
+    it('website retrieval does not request an invalid url', async () => {
+        const post = vi.fn(() => Promise.resolve({ data: 'text' }));
+        vi.stubGlobal('axios', { post });
+        const wrapper = mountWithVuetify(ImportWebsiteSource, { props: { language: 'spanish' } });
+        wrapper.vm.url = 'not a url';
+        await flushPromises();
+
+        await wrapper.find('#retrieve-website-button').trigger('click');
+        await flushPromises();
+
+        expect(post).not.toHaveBeenCalled();
+
+        wrapper.unmount();
+        vi.unstubAllGlobals();
+    });
+
+    it('text file source rejects a file that is not .txt', async () => {
+        const wrapper = mountWithVuetify(ImportTextFileSource, { props: { language: 'spanish' } });
+        wrapper.vm.textFile = new File(['x'], 'notes.pdf');
+
+        wrapper.vm.textFileSelected();
+
+        expect(wrapper.emitted('text-selected').at(-1)).toEqual([
+            { text: '', isImportSourceValid: false },
+        ]);
+
+        wrapper.unmount();
+    });
+
+    it('subtitle file source rejects a file that is not .srt or .ass', async () => {
+        vi.stubGlobal('axios', { post: vi.fn() });
+        const wrapper = mountWithVuetify(ImportSubtitleFileSource, { props: { language: 'spanish' } });
+        wrapper.vm.subtitleFile = new File(['x'], 'movie.mkv');
+
+        wrapper.vm.subtitleFileSelected();
+
+        expect(wrapper.emitted('subtitle-selected').at(-1)).toEqual([
+            { subtitles: null, isImportSourceValid: false },
+        ]);
+
+        wrapper.unmount();
+        vi.unstubAllGlobals();
+    });
+
+    it('e-book source is valid only for an .epub file', async () => {
+        const wrapper = mountWithVuetify(ImportEbookFileSource);
+
+        wrapper.vm.ebookFile = null;
+        wrapper.vm.selectImportFile();
+        expect(wrapper.emitted('file-selected').at(-1)[0].isImportSourceValid).toBe(false);
+
+        wrapper.vm.ebookFile = new File(['x'], 'book.pdf');
+        wrapper.vm.selectImportFile();
+        expect(wrapper.emitted('file-selected').at(-1)[0].isImportSourceValid).toBe(false);
+
+        wrapper.vm.ebookFile = new File(['x'], 'book.epub');
+        wrapper.vm.selectImportFile();
+        expect(wrapper.emitted('file-selected').at(-1)[0].isImportSourceValid).toBe(true);
 
         wrapper.unmount();
     });
@@ -308,6 +397,49 @@ describe('Import step forms accept mouse-pasted values', () => {
             bookName: 'Pasted book',
             chapterName: 'Pasted chapter',
         });
+
+        wrapper.unmount();
+    });
+
+    it('library step is not valid for an empty chapter name or an empty book name', async () => {
+        vi.stubGlobal('axios', { post: vi.fn(() => Promise.resolve({ data: [] })) });
+        const wrapper = mountWithVuetify(ImportLibraryOptions);
+        await flushPromises();
+
+        wrapper.vm.newOrExistingBook = 'new';
+        await flushPromises();
+
+        await paste(wrapper.find('input[placeholder="Book name"]'), 'Pasted book');
+        expect(wrapper.emitted('input-changed').at(-1)[0].isFormValid).toBe(false);
+
+        await paste(wrapper.find('input[placeholder="Chapter name"]'), 'Pasted chapter');
+        expect(wrapper.emitted('input-changed').at(-1)[0].isFormValid).toBe(true);
+
+        await paste(wrapper.find('input[placeholder="Chapter name"]'), '');
+        expect(wrapper.emitted('input-changed').at(-1)[0].isFormValid).toBe(false);
+
+        await paste(wrapper.find('input[placeholder="Chapter name"]'), 'Pasted chapter');
+        await paste(wrapper.find('input[placeholder="Book name"]'), '');
+        expect(wrapper.emitted('input-changed').at(-1)[0].isFormValid).toBe(false);
+
+        wrapper.unmount();
+    });
+
+    it('method step is not valid for too few or too many characters per chapter', async () => {
+        const wrapper = mountWithVuetify(ImportOptions, {
+            props: { language: 'spanish', type: 'plain-text' },
+        });
+        await flushPromises();
+        expect(wrapper.emitted('import-options-changed').at(-1)[0].isValid).toBe(true);
+
+        await paste(wrapper.find('input[type="number"]'), '50');
+        expect(wrapper.emitted('import-options-changed').at(-1)[0].isValid).toBe(false);
+
+        await paste(wrapper.find('input[type="number"]'), '20000');
+        expect(wrapper.emitted('import-options-changed').at(-1)[0].isValid).toBe(false);
+
+        await paste(wrapper.find('input[type="number"]'), '4500');
+        expect(wrapper.emitted('import-options-changed').at(-1)[0].isValid).toBe(true);
 
         wrapper.unmount();
     });

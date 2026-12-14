@@ -61,14 +61,15 @@
     }
 }
 
-@media (max-width: 650px) {
+// The four step labels need about 730px; below that the header wraps instead
+// of running past the stepper sheet.
+@media (max-width: 850px) {
     #custom-dictionary-import-dialog,
     #supported-dictionary-import-dialog {
         .v-stepper-window {
             margin: 16px 0 0;
         }
 
-        // let the step labels wrap instead of running off the dialog edge
         #import-stepper .v-stepper-header {
             min-height: auto;
             flex-wrap: wrap;
@@ -86,7 +87,9 @@
             display: none;
         }
     }
+}
 
+@media (max-width: 650px) {
     #dictionary-color-picker > * {
         display: none;
     }

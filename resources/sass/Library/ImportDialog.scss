@@ -172,7 +172,9 @@
     }
 }
 
-@media (max-width: 500px) {
+// The five step labels need about 800px; below that the header wraps instead
+// of being cut by the stepper sheet (the dialog is 1000px wide at most).
+@media (max-width: 900px) {
     #import-dialog #import-stepper {
         .v-stepper-header {
             min-height: auto;
@@ -195,7 +197,9 @@
     #import-dialog .v-stepper-window {
         margin: 16px 0 0;
     }
+}
 
+@media (max-width: 500px) {
     .website-url-input {
         width: 100%;
         margin-right: 0px;
