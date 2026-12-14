@@ -21,5 +21,11 @@ export default defineConfig({
         setupFiles: ['tests/frontend/setup.js'],
         include: ['tests/frontend/**/*.spec.js'],
         restoreMocks: true,
+        server: {
+            deps: {
+                // Vuetify imports its own stylesheets from JavaScript.
+                inline: ['vuetify'],
+            },
+        },
     },
 });
