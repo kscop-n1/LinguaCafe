@@ -90,7 +90,10 @@
         },
         methods: {
             retrieveWebsiteTExt() {
-                if (this.$refs.url.validate()) {
+                // show the url error under the field; the result comes from the rule
+                this.$refs.url.validate();
+
+                if (this.isUrlValid()) {
                     this.loading = true;
                     this.text = '';
                     this.websiteRequestStatus = '';
@@ -111,8 +114,11 @@
                     this.textChanged();
                 }
             },
+            isUrlValid() {
+                return this.rules.url(this.url) === true;
+            },
             textChanged() {
-                if (!this.$refs.url.validate() || !this.text.length) {
+                if (!this.isUrlValid() || !this.text.length) {
                     this.$emit('text-selected', {
                         text: '',
                         isImportSourceValid: false
