@@ -108,7 +108,7 @@ export default {
         icon: '#000000',
         iconDisabled: '#555555',
 
-        readerWordSelection: '#888888',
+        readerWordSelection: '#666666',
         highlightedWordText: '#FFFFFF',
         highlightedWordBackground: '#000000',
         newWordBackground: '#000000',

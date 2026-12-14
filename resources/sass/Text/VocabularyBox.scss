@@ -33,8 +33,11 @@
             border-radius: 0px;
             background-color: rgb(var(--v-theme-primary));
 
+            // the icon buttons sit on the surface colour (white in light), so their
+            // icons use the matching on-surface colour (gray is a surface tint and
+            // is nearly invisible on it)
             i.v-icon {
-                color: rgb(var(--v-theme-gray));
+                color: rgb(var(--v-theme-on-surface));
             }
         }
 
