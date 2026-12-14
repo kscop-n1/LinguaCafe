@@ -1,24 +1,24 @@
 .anki-snackbar {
-    width: 320px;
-    
-    .v-snack__wrapper {
+    .v-snackbar__wrapper {
         align-items: flex-start;
+        width: 320px;
         min-width: 320px;
+        max-width: calc(100vw - 16px);
         margin: 0px;
-        
-        .v-snack__content {
-            min-width: 320px;
-            padding: 0px;
-            color: rgb(var(--v-theme-text));
-            
-            .v-btn span {
-                color: rgb(var(--v-theme-text));
-            }
-        }
+    }
 
-        .snackbar-title {
-            line-height: 36px;
+    .v-snackbar__content {
+        min-width: 0;
+        padding: 0px;
+        color: rgb(var(--v-theme-text));
+
+        .v-btn span {
+            color: rgb(var(--v-theme-text));
         }
+    }
+
+    .snackbar-title {
+        line-height: 36px;
     }
 }
 

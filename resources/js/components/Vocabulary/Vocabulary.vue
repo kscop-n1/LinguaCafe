@@ -330,7 +330,15 @@
         },
         computed: {
             paginationTotalVisible() {
-                return this.windowWidth < 600 ? 5 : 10;
+                // A v-pagination button takes about 60px with its margins, and the
+                // container is the viewport minus 48px of padding. The widest layout
+                // is prev, first, ellipsis, pages, ellipsis, last, next, which is
+                // total-visible + 4 slots (never fewer than 7 when total-visible > 1).
+                // The spare 24px covers wider labels such as 3-digit page numbers.
+                // With less room only the current page is shown between prev and next.
+                const slots = Math.floor((this.windowWidth - 48 - 24) / 62);
+
+                return slots >= 7 ? Math.min(10, slots - 4) : 1;
             },
             selectedBook() {
                 return this.books[this.filters.bookIndex] || null;

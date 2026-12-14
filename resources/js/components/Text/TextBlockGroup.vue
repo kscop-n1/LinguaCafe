@@ -17,12 +17,12 @@
         <v-snackbar
             v-for="(snackBar, snackBarIndex) in snackBars"
             :key="'snackbar-' + snackBarIndex"
-            :value="true"
-            right
-            top
+            :model-value="true"
+            location="top right"
             :theme="$props.theme"
             color="foreground"
-            class="anki-snackbar rounded-lg mr-2"
+            rounded="lg"
+            class="anki-snackbar"
             height="108"
             :style="{'margin-top': ((snackBarIndex) * 124 + 16) + 'px'}"
             :timeout="-1"
