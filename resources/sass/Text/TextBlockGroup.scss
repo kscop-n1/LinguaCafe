@@ -1,8 +1,15 @@
+// The snackbar root is a full-viewport Vuetify overlay. The dark theme gives every
+// themed overlay root a background (DarkMode.scss), which would hide the reader
+// behind the card, so the root stays transparent and only the card is painted.
+.v-overlay-container .v-overlay.anki-snackbar {
+    background: transparent;
+}
+
 .anki-snackbar {
     .v-snackbar__wrapper {
         align-items: flex-start;
         width: 320px;
-        min-width: 320px;
+        min-width: min(320px, calc(100vw - 16px));
         max-width: calc(100vw - 16px);
         margin: 0px;
     }

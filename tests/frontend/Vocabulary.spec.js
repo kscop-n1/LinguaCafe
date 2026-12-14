@@ -157,8 +157,16 @@ describe('Vocabulary stale response protection', () => {
 });
 
 describe('Vocabulary pagination width contract', () => {
+    let observers;
+
     beforeEach(() => {
         document.body.innerHTML = '<div id="app"></div>';
+        observers = [];
+        vi.stubGlobal('ResizeObserver', class {
+            constructor(callback) { this.callback = callback; observers.push(this); }
+            observe(target) { this.target = target; }
+            disconnect() { this.disconnected = true; }
+        });
     });
 
     afterEach(() => {
@@ -166,24 +174,51 @@ describe('Vocabulary pagination width contract', () => {
         document.body.innerHTML = '';
     });
 
+    // A pagination item takes 48px plus 4.8px margins on both sides (58px slot).
+    // The widest layout is prev, first, ellipsis, tv pages, ellipsis, last, next: tv + 4 slots.
     it.each([
-        [320, 1],
-        [390, 1],
-        [430, 1],
-        [520, 3],
-        [599, 4],
-        [768, 7],
-        [1024, 10],
-        [1440, 10],
-    ])('shows %ipx wide pages with total-visible %i', (width, expected) => {
+        [174, 1, false],
+        [232, 1, false],
+        [290, 1, true],
+        [342, 1, true],
+        [405, 1, true],
+        [406, 3, false],
+        [464, 4, false],
+        [652, 7, false],
+        [696, 8, false],
+        [812, 10, false],
+        [1136, 10, false],
+    ])('sizes %ipx of measured room to total-visible %i (first and last buttons: %s)', (width, expected, firstLast) => {
         const wrapper = mountVocabulary([deferred()]);
-        wrapper.vm.windowWidth = width;
+        wrapper.vm.paginationWidth = width;
 
         expect(wrapper.vm.paginationTotalVisible).toBe(expected);
-        // prev + next + (first, ellipsis, ellipsis, last around the range) must fit the content width
-        const slots = expected === 1 ? 3 : expected + 4;
-        expect(slots * 58).toBeLessThanOrEqual(width - 48);
+        expect(wrapper.vm.paginationTotalVisible === 1 && wrapper.vm.paginationSlots >= 5).toBe(firstLast);
 
         wrapper.unmount();
+    });
+
+    it('sizes the pagination from the measured pagination box, not from the window width', async () => {
+        vi.stubGlobal('innerWidth', 1440);
+        const wrapper = mountVocabulary([deferred()]);
+        const box = wrapper.vm.$refs.pagination.$el;
+        let boxWidth = 300;
+        Object.defineProperty(box, 'clientWidth', { configurable: true, get: () => boxWidth });
+
+        expect(observers).toHaveLength(1);
+        expect(observers[0].target).toBe(box);
+
+        observers[0].callback();
+        await flushPromises();
+        expect(wrapper.vm.paginationWidth).toBe(300);
+        expect(wrapper.vm.paginationTotalVisible).toBe(1);
+
+        boxWidth = 1000;
+        observers[0].callback();
+        await flushPromises();
+        expect(wrapper.vm.paginationTotalVisible).toBe(10);
+
+        wrapper.unmount();
+        expect(observers[0].disconnected).toBe(true);
     });
 });

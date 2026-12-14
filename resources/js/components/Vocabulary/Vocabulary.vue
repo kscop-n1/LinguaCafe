@@ -273,10 +273,12 @@
 
         <div class="px-2">
             <v-pagination
+                ref="pagination"
                 class="my-6"
                 v-model="currentPage"
                 :length="pageCount"
                 :total-visible="paginationTotalVisible"
+                :show-first-last-page="paginationTotalVisible === 1 && paginationSlots >= 5"
                 prev-icon="mdi-menu-left"
                 next-icon="mdi-menu-right"
                 @update:model-value="moveToPage"
@@ -322,23 +324,25 @@
                     text: ''
                 },
                 languageSpaces: true,
-                windowWidth: window.innerWidth,
+                paginationWidth: window.innerWidth - 48,
+                paginationResizeObserver: null,
             }
         },
         props: {
             language: String
         },
         computed: {
+            paginationSlots() {
+                // Every pagination item is 48px wide with 4.8px margins on both sides
+                // (see the .v-pagination rules in resources/sass/app.scss), whatever its label is, so
+                // this is the room one button takes in the measured pagination box.
+                return Math.floor(this.paginationWidth / 58);
+            },
             paginationTotalVisible() {
-                // A v-pagination button takes about 60px with its margins, and the
-                // container is the viewport minus 48px of padding. The widest layout
-                // is prev, first, ellipsis, pages, ellipsis, last, next, which is
-                // total-visible + 4 slots (never fewer than 7 when total-visible > 1).
-                // The spare 24px covers wider labels such as 3-digit page numbers.
-                // With less room only the current page is shown between prev and next.
-                const slots = Math.floor((this.windowWidth - 48 - 24) / 62);
-
-                return slots >= 7 ? Math.min(10, slots - 4) : 1;
+                // The widest layout is prev, first, ellipsis, pages, ellipsis, last, next,
+                // which is total-visible + 4 slots. With less room only the current page
+                // is shown between prev and next (and first and last when they fit).
+                return this.paginationSlots >= 7 ? Math.min(10, this.paginationSlots - 4) : 1;
             },
             selectedBook() {
                 return this.books[this.filters.bookIndex] || null;
@@ -350,10 +354,10 @@
             document.getElementById('app')?.addEventListener('click', () => { this.visiblePopup = ''; });
             this.syncFiltersFromRoute();
             this.loadVocabularySearchPage();
-            window.addEventListener('resize', this.updateWindowWidth);
+            this.observePaginationWidth();
         },
         beforeUnmount() {
-            window.removeEventListener('resize', this.updateWindowWidth);
+            this.paginationResizeObserver?.disconnect();
         },
         watch: {
             '$route.params': {
@@ -364,8 +368,19 @@
             }
         },
         methods: {
-            updateWindowWidth() {
-                this.windowWidth = window.innerWidth;
+            observePaginationWidth() {
+                const pagination = this.$refs.pagination?.$el;
+
+                if (!pagination || typeof ResizeObserver === 'undefined') {
+                    return;
+                }
+
+                // The pagination box is a block element, so its width is the room the
+                // buttons have, whatever the viewport, the drawer and the container are.
+                this.paginationResizeObserver = new ResizeObserver(() => {
+                    this.paginationWidth = pagination.clientWidth;
+                });
+                this.paginationResizeObserver.observe(pagination);
             },
             syncFiltersFromRoute() {
                 if (this.$route.params.text === undefined) {

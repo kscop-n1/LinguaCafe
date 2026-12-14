@@ -175,6 +175,16 @@ class VueMigrationStaticTest extends TestCase
         $styles = file_get_contents(base_path('resources/sass/Text/TextBlockGroup.scss'));
         $this->assertStringContainsString('.v-snackbar__wrapper', $styles);
         $this->assertStringNotContainsString('.v-snack__', $styles);
+        $this->assertMatchesRegularExpression(
+            '/\.v-overlay-container \.v-overlay\.anki-snackbar\s*\{[^}]*background:\s*transparent;/',
+            $styles,
+            'The snackbar overlay root must stay transparent in the dark theme'
+        );
+        $this->assertStringContainsString('min(320px, calc(100vw - 16px))', $styles);
+        $this->assertMatchesRegularExpression(
+            '/<v-btn\b[^>]*aria-label="Close"[^>]*@click="removeSnackbar\(snackBar\.id\)"/s',
+            $component
+        );
 
         $layout = file_get_contents(base_path('resources/js/components/Admin/AdminSettingsLayout.vue'));
         $this->assertStringNotContainsString('params.page !== undefined', $layout);
@@ -186,7 +196,8 @@ class VueMigrationStaticTest extends TestCase
         );
 
         $vocabulary = file_get_contents(base_path('resources/js/components/Vocabulary/Vocabulary.vue'));
-        $this->assertStringNotContainsString('windowWidth < 600 ? 5 : 10', $vocabulary);
+        $this->assertStringNotContainsString('windowWidth', $vocabulary);
+        $this->assertStringContainsString('new ResizeObserver', $vocabulary);
     }
 
     public function test_chapter_table_footer_menus_use_custom_activator_positioning(): void
