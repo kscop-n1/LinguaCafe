@@ -398,7 +398,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#FFFFFF",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 2 word": {
@@ -417,7 +417,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#FFFFFF",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 3 word": {
@@ -436,7 +436,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#FFFFFF",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 4 word": {
@@ -455,7 +455,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#FFFFFF",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 5 word": {
@@ -474,7 +474,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#121212",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 6 word": {
@@ -493,7 +493,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#121212",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 7 word": {
@@ -512,7 +512,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#121212",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Ignored word": {
@@ -569,7 +569,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#FFFFFF",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 2 phrase": {
@@ -588,7 +588,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#FFFFFF",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 3 phrase": {
@@ -607,7 +607,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#FFFFFF",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 4 phrase": {
@@ -626,7 +626,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#FFFFFF",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 5 phrase": {
@@ -645,7 +645,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#121212",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 6 phrase": {
@@ -664,7 +664,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#121212",
             "horizontalPaddingSpacelessLanguagesOnly": true
         },
         "Level 7 phrase": {
@@ -683,7 +683,7 @@ export default {
             "bold": false,
             "italic": false,
             "wavyUnderline": false,
-            "textColor": "#333333",
+            "textColor": "#121212",
             "horizontalPaddingSpacelessLanguagesOnly": true
         }
     },
@@ -814,7 +814,7 @@ export default {
             "borderSides": true,
             "borderColor": "#000000",
             "backgroundColor": "#000000",
-            "backgroundTransparency": 100,
+            "backgroundTransparency": 0,
             "bold": false,
             "italic": false,
             "wavyUnderline": false,

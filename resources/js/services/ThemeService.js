@@ -1,5 +1,6 @@
 import { DefaultLocalStorageManager } from './LocalStorageManagerService'
 import defaultThemes from './../themes';
+import { getThemeVariables } from './../themeVariables';
 
 const localStorageManager = DefaultLocalStorageManager
 
@@ -53,24 +54,29 @@ class ThemeService {
         this.setActiveTheme(vuetifyHandler, themeName === 'dark' ? 'dark' : themeName === 'eink' ? 'eink' : 'light');
     }
 
+    // Replaces the colours of a Vuetify theme. The theme's Vuetify variables
+    // (--v-hover-opacity, --v-border-opacity, ...) are kept or restored, never
+    // emptied: an empty object leaves every var(--v-*-opacity) invalid.
+    buildTheme(existingTheme, themeName, colors) {
+        return {
+            ...(existingTheme || {}),
+            dark: themeName === 'dark',
+            colors: JSON.parse(JSON.stringify(colors)),
+            variables: {
+                ...getThemeVariables(themeName),
+                ...(existingTheme?.variables || {}),
+            },
+        };
+    }
+
     setThemeColors(vuetifyHandler, themeName, colors) {
         if (vuetifyHandler?.theme?.themes?.value) {
-            vuetifyHandler.theme.themes.value[themeName] = {
-                ...(vuetifyHandler.theme.themes.value[themeName] || {}),
-                dark: themeName === 'dark',
-                colors: JSON.parse(JSON.stringify(colors)),
-                variables: {},
-            };
+            vuetifyHandler.theme.themes.value[themeName] = this.buildTheme(vuetifyHandler.theme.themes.value[themeName], themeName, colors);
             return;
         }
 
         if (vuetifyHandler?.theme?.themes) {
-            vuetifyHandler.theme.themes[themeName] = {
-                ...(vuetifyHandler.theme.themes[themeName] || {}),
-                dark: themeName === 'dark',
-                colors: JSON.parse(JSON.stringify(colors)),
-                variables: {},
-            };
+            vuetifyHandler.theme.themes[themeName] = this.buildTheme(vuetifyHandler.theme.themes[themeName], themeName, colors);
         }
     }
 

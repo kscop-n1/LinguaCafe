@@ -98,11 +98,11 @@
 <script>
     import {formatNumber} from './../../helper.js';
     import moment from 'moment';
-    import { DefaultLocalStorageManager } from './../../services/LocalStorageManagerService';
+    import ThemeService from './../../services/ThemeService';
     export default {
         data: function() {
             return {
-                theme: DefaultLocalStorageManager.loadSetting('theme') || 'light',
+                theme: ThemeService.getResolvedTheme(),
                 passwordChanged: true,
                 passwordChangeDialog: false
             }
