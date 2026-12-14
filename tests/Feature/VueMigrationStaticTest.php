@@ -258,23 +258,16 @@ class VueMigrationStaticTest extends TestCase
             );
         }
 
-        $sideBox = file_get_contents(base_path("resources/js/components/Text/VocabularySideBox.vue"));
-        $this->assertSame(1, preg_match('/<div class="vocab-box-subheader.*?<\/div>\s*<\/div>/s', $sideBox, $header));
-        $this->assertSame(
-            5,
-            substr_count($header[0], '<v-btn'),
-            'The Vocabulary side box header has five icon actions.'
-        );
-        $this->assertSame(
-            5,
-            substr_count($header[0], 'class="compact-action-button"'),
-            'Every icon action in the Vocabulary side box header must be compact.'
-        );
+        // Every icon button of the three Vocabulary surfaces must carry the shared class,
+        // so dropping it from a single button is caught, not only from a whole file.
+        $this->assertEveryIconButtonIsCompact("resources/js/components/Text/VocabularyBox.vue", 6);
+        $this->assertEveryIconButtonIsCompact("resources/js/components/Text/VocabularyBottomSheet.vue", 6);
+        $this->assertEveryIconButtonIsCompact("resources/js/components/Text/VocabularySideBox.vue", 5);
 
-        $this->assertDoesNotMatchRegularExpression(
-            '/\.v-btn--icon\s*[{,]/',
+        $this->assertStringNotContainsString(
+            '.v-btn--icon',
             $appScss,
-            'No global selector may target .v-btn--icon to resize icon buttons.'
+            'No selector in app.scss may target .v-btn--icon to resize icon buttons.'
         );
 
         $this->assertStringContainsString("vertical-toolbar-button", file_get_contents(base_path("resources/js/components/Review/Review.vue")));
@@ -744,6 +737,26 @@ class VueMigrationStaticTest extends TestCase
         $this->assertStringContainsString("> .v-card-text", $styles);
         $this->assertStringNotContainsString("#text-reader-settings {\n    .v-card__text", $styles);
         $this->assertStringNotContainsString(":has(.v-switch)", $styles);
+    }
+
+    /**
+     * Every <v-btn> opening tag with the `icon` attribute in the file must have the
+     * compact-action-button class, and the file must contain exactly $expected of them.
+     */
+    private function assertEveryIconButtonIsCompact(string $file, int $expected): void
+    {
+        $contents = file_get_contents(base_path($file));
+        preg_match_all('/<v-btn\b[^>]*>/s', $contents, $tags);
+        $iconTags = array_values(array_filter($tags[0], fn (string $tag) => preg_match('/\sicon[\s>]/', $tag) === 1));
+
+        $this->assertCount($expected, $iconTags, $file . ' icon button count changed; update the contract if intended.');
+        foreach ($iconTags as $tag) {
+            $this->assertMatchesRegularExpression(
+                '/\bclass="[^"]*\bcompact-action-button\b[^"]*"/',
+                $tag,
+                $file . ' icon button must use the compact-action-button class: ' . trim(preg_replace('/\s+/', ' ', $tag))
+            );
+        }
     }
 
     /**
