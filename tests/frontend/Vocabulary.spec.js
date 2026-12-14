@@ -155,3 +155,35 @@ describe('Vocabulary stale response protection', () => {
         wrapper.unmount();
     });
 });
+
+describe('Vocabulary pagination width contract', () => {
+    beforeEach(() => {
+        document.body.innerHTML = '<div id="app"></div>';
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        document.body.innerHTML = '';
+    });
+
+    it.each([
+        [320, 1],
+        [390, 1],
+        [430, 1],
+        [520, 3],
+        [599, 4],
+        [768, 7],
+        [1024, 10],
+        [1440, 10],
+    ])('shows %ipx wide pages with total-visible %i', (width, expected) => {
+        const wrapper = mountVocabulary([deferred()]);
+        wrapper.vm.windowWidth = width;
+
+        expect(wrapper.vm.paginationTotalVisible).toBe(expected);
+        // prev + next + (first, ellipsis, ellipsis, last around the range) must fit the content width
+        const slots = expected === 1 ? 3 : expected + 4;
+        expect(slots * 58).toBeLessThanOrEqual(width - 48);
+
+        wrapper.unmount();
+    });
+});
