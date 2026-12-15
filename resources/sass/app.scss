@@ -173,6 +173,15 @@
     background: rgb(var(--v-theme-foreground));
 }
 
+// Upcoming step markers: the app themes define no surface-variant colour, so the
+// Vuetify default avatar background resolves to nothing and only a bare digit
+// shows. Give them a neutral circle in both themes (the id also outranks the dark
+// overlay baseline that paints themed elements with the page background).
+#import-stepper .v-stepper-item:not(.v-stepper-item--selected):not(.v-stepper-item--complete):not(.v-stepper-item--error) .v-stepper-item__avatar {
+    background: rgb(var(--v-theme-gray2));
+    color: rgb(var(--v-theme-text));
+}
+
 // v-menu
 .v-overlay__content.v-theme--light {
     border: 1px solid rgb(var(--v-theme-customBorder)) !important;

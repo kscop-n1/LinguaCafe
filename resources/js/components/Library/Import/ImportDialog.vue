@@ -61,7 +61,7 @@
                     </v-stepper-header>
 
                     <!-- Stepper items -->
-                    <v-stepper-window>
+                    <v-stepper-window class="no-background">
                         <!-- Import type selection -->
                         <v-stepper-window-item :value="1">
                             <import-type-selection 
