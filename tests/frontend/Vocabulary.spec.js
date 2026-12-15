@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Vocabulary from '../../resources/js/components/Vocabulary/Vocabulary.vue';
+import { nextTick } from 'vue';
 
 function deferred() {
     let resolve;
@@ -188,12 +189,16 @@ describe('Vocabulary pagination width contract', () => {
         [696, 8, false],
         [812, 10, false],
         [1136, 10, false],
-    ])('sizes %ipx of measured room to total-visible %i (first and last buttons: %s)', (width, expected, firstLast) => {
+    ])('sizes %ipx of measured room to total-visible %i (first and last buttons: %s)', async (width, expected, firstLast) => {
         const wrapper = mountVocabulary([deferred()]);
         wrapper.vm.paginationWidth = width;
+        await nextTick();
 
+        // Read what the v-pagination stub actually receives, not a recomputed template expression.
+        const attributes = wrapper.findComponent({ ref: 'pagination' }).attributes();
+        expect(attributes['total-visible']).toBe(String(expected));
+        expect(attributes['show-first-last-page']).toBe(String(firstLast));
         expect(wrapper.vm.paginationTotalVisible).toBe(expected);
-        expect(wrapper.vm.paginationTotalVisible === 1 && wrapper.vm.paginationSlots >= 5).toBe(firstLast);
 
         wrapper.unmount();
     });
