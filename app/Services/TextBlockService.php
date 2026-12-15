@@ -639,6 +639,13 @@ class TextBlockService
             ->whereIn('word', $this->uniqueWords)
             ->get();
 
+        // Retain query order and the first matching row, including index zero.
+        $wordIndexes = [];
+        foreach ($encounteredWords as $index => $item) {
+            $key = $this->readerWordKey($item->word);
+            $wordIndexes[$key][] = $index;
+        }
+
         $wordCount = count($this->processedWords);
         for ($wordIndex = 0; $wordIndex < $wordCount; $wordIndex ++) {
             // make the word into an object
@@ -672,9 +679,15 @@ class TextBlockService
             }
             
 
-            $wordId = $encounteredWords->search(function ($item, $key) use($word) {
-                return $item->word == mb_strtolower($word->word);
-            });
+            $lowercaseWord = mb_strtolower($word->word);
+            $wordId = false;
+            foreach ($wordIndexes[$this->readerWordKey($lowercaseWord)] ?? [] as $index) {
+                // Preserve loose numeric-string equality, including overflow cases.
+                if ($encounteredWords[$index]->word == $lowercaseWord) {
+                    $wordId = $index;
+                    break;
+                }
+            }
 
             if ($wordId === false) {
                 $word->stage = 1;
@@ -694,6 +707,17 @@ class TextBlockService
         foreach ($this->uniqueWords as $uniqueWord) {
             $uniqueWord->definitions_checked = false;
         }
+    }
+
+    private function readerWordKey(string $word): string {
+        if (is_numeric($word)) {
+            $number = (float) $word;
+            if (is_finite($number)) {
+                return 'n:' . serialize($number == 0 ? 0.0 : $number);
+            }
+        }
+
+        return 's:' . $word;
     }
 
     /*
