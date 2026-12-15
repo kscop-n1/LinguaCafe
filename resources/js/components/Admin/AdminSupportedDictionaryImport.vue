@@ -44,7 +44,7 @@
                     ></v-stepper-item>
                 </v-stepper-header>
 
-                <v-stepper-window>
+                <v-stepper-window class="no-background">
                     <!-- Upload file -->
                     <v-stepper-window-item :value="1">
                         <v-file-input

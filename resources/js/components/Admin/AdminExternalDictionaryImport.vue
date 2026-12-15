@@ -53,7 +53,7 @@
                     ></v-stepper-item>
                 </v-stepper-header>
 
-                <v-stepper-window>
+                <v-stepper-window class="no-background">
                     <!-- Step 1: dictionary data -->
                     <v-stepper-window-item :value="1">
                         <div v-if="!configFileLoading">

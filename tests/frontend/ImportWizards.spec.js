@@ -111,6 +111,15 @@ function selectedHeaderTitle(wrapper) {
     return wrapper.find('.v-stepper-item--selected .v-stepper-item__title').text();
 }
 
+// The global window-item fill (app.scss) would paint each step body with the
+// card surface while the dark overlay baseline paints themed inputs with the
+// page background, which reads as stripes; every wizard opts out of the fill.
+function expectPlainStepperWindow(wrapper) {
+    const windows = wrapper.findAll('.v-stepper-window');
+    expect(windows).toHaveLength(1);
+    expect(windows[0].classes()).toContain('no-background');
+}
+
 describe('Library import wizard', () => {
     let wrapper;
 
@@ -165,9 +174,21 @@ describe('Library import wizard', () => {
         expect(html).not.toContain('<v-stepper');
         expect(wrapper.findAll('.v-stepper-item')).toHaveLength(5);
         expect(wrapper.findAll('.v-stepper-window-item').length).toBeGreaterThan(0);
+        expectPlainStepperWindow(wrapper);
         expect(wrapper.find('v-stepper-step').exists()).toBe(false);
         expect(wrapper.find('v-stepper-content').exists()).toBe(false);
         expect(wrapper.find('v-stepper-items').exists()).toBe(false);
+
+        // Steps 2 to 5 are upcoming on step 1: they carry none of the state
+        // classes that the neutral marker rule in app.scss excludes.
+        const upcoming = wrapper.findAll('.v-stepper-item').slice(1);
+        expect(upcoming).toHaveLength(4);
+        for (const item of upcoming) {
+            for (const state of ['v-stepper-item--selected', 'v-stepper-item--complete', 'v-stepper-item--error']) {
+                expect(item.classes()).not.toContain(state);
+            }
+            expect(item.find('.v-stepper-item__avatar').exists()).toBe(true);
+        }
     });
 
     it('shows exactly one step body on every step going forward and back', async () => {
@@ -503,6 +524,19 @@ describe('Stepper step icons in the dark theme', () => {
     });
 });
 
+describe('Stepper markers for upcoming steps', () => {
+    it('gives an upcoming step marker a neutral theme circle that outranks the overlay baseline', () => {
+        const scss = fs.readFileSync(path.resolve(__dirname, '../../resources/sass/app.scss'), 'utf8');
+        const rule = scss.match(
+            /#import-stepper \.v-stepper-item:not\(\.v-stepper-item--selected\):not\(\.v-stepper-item--complete\):not\(\.v-stepper-item--error\) \.v-stepper-item__avatar\s*\{([^}]*)\}/,
+        );
+
+        expect(rule).not.toBeNull();
+        expect(rule[1]).toContain('background: rgb(var(--v-theme-gray2));');
+        expect(rule[1]).toContain('color: rgb(var(--v-theme-text));');
+    });
+});
+
 describe('Dictionary import wizards', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
@@ -528,6 +562,7 @@ describe('Dictionary import wizards', () => {
 
         expect(wrapper.findAll('.v-stepper-item')).toHaveLength(4);
         expect(wrapper.find('v-stepper-step').exists()).toBe(false);
+        expectPlainStepperWindow(wrapper);
         expect(wrapper.find('v-stepper-content').exists()).toBe(false);
 
         const steps = [
@@ -574,6 +609,7 @@ describe('Dictionary import wizards', () => {
 
         expect(wrapper.findAll('.v-stepper-item')).toHaveLength(3);
         expect(wrapper.find('v-stepper-step').exists()).toBe(false);
+        expectPlainStepperWindow(wrapper);
 
         for (const [page, title] of [[1, 'Upload dictionary file'], [2, 'Overview'], [3, 'Importing']]) {
             wrapper.vm.stepperPage = page;
