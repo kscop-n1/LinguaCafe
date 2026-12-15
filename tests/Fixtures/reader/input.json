@@ -1,0 +1,755 @@
+[
+  {
+    "language": "english",
+    "rows": [
+      {
+        "id": 100,
+        "user_id": 7,
+        "language": "english",
+        "word": "hello",
+        "stage": 0,
+        "lookup_count": 4,
+        "reading": "reading-0",
+        "translation": "definition"
+      },
+      {
+        "id": 999,
+        "user_id": 7,
+        "language": "english",
+        "word": "hello",
+        "stage": 1,
+        "lookup_count": 4,
+        "reading": "duplicate must not win",
+        "translation": "definition"
+      },
+      {
+        "id": 101,
+        "user_id": 7,
+        "language": "english",
+        "word": "café",
+        "stage": -3,
+        "lookup_count": 5,
+        "reading": "reading-1",
+        "translation": "definition"
+      }
+    ],
+    "processed": [
+      {
+        "word": "Hello",
+        "lemma": "hello",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [
+          23
+        ],
+        "sentence_index": 0
+      },
+      {
+        "word": ",",
+        "lemma": ",",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 0
+      },
+      {
+        "word": "hello",
+        "lemma": "hello",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      },
+      {
+        "word": "missing",
+        "lemma": "missing",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      },
+      {
+        "word": "(",
+        "lemma": "(",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 2
+      },
+      {
+        "word": "café",
+        "lemma": "café",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 2
+      },
+      {
+        "word": ")",
+        "lemma": ")",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 3
+      },
+      {
+        "word": "NEWLINE",
+        "lemma": "newline",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 3
+      }
+    ],
+    "unique": [
+      "hello",
+      ",",
+      "missing",
+      "(",
+      "café",
+      ")",
+      "newline"
+    ],
+    "phrases": [
+      {
+        "id": 23,
+        "words": [
+          "hello"
+        ],
+        "stage": -2
+      }
+    ]
+  },
+  {
+    "language": "spanish",
+    "rows": [
+      {
+        "id": 100,
+        "user_id": 7,
+        "language": "spanish",
+        "word": "árbol",
+        "stage": 0,
+        "lookup_count": 4,
+        "reading": "reading-0",
+        "translation": "definition"
+      },
+      {
+        "id": 999,
+        "user_id": 7,
+        "language": "spanish",
+        "word": "árbol",
+        "stage": 1,
+        "lookup_count": 4,
+        "reading": "duplicate must not win",
+        "translation": "definition"
+      },
+      {
+        "id": 101,
+        "user_id": 7,
+        "language": "spanish",
+        "word": "niño",
+        "stage": -3,
+        "lookup_count": 5,
+        "reading": "reading-1",
+        "translation": "definition"
+      }
+    ],
+    "processed": [
+      {
+        "word": "¡",
+        "lemma": "¡",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [
+          23
+        ],
+        "sentence_index": 0
+      },
+      {
+        "word": "ÁRBOL",
+        "lemma": "árbol",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 0
+      },
+      {
+        "word": ",",
+        "lemma": ",",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      },
+      {
+        "word": "árbol",
+        "lemma": "árbol",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      },
+      {
+        "word": "niño",
+        "lemma": "niño",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 2
+      },
+      {
+        "word": "!",
+        "lemma": "!",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 2
+      }
+    ],
+    "unique": [
+      "¡",
+      "árbol",
+      ",",
+      "niño",
+      "!"
+    ],
+    "phrases": [
+      {
+        "id": 23,
+        "words": [
+          "¡"
+        ],
+        "stage": -2
+      }
+    ]
+  },
+  {
+    "language": "japanese",
+    "rows": [
+      {
+        "id": 100,
+        "user_id": 7,
+        "language": "japanese",
+        "word": "日本語",
+        "stage": 0,
+        "lookup_count": 4,
+        "reading": "reading-0",
+        "translation": "definition"
+      },
+      {
+        "id": 999,
+        "user_id": 7,
+        "language": "japanese",
+        "word": "日本語",
+        "stage": 1,
+        "lookup_count": 4,
+        "reading": "duplicate must not win",
+        "translation": "definition"
+      },
+      {
+        "id": 101,
+        "user_id": 7,
+        "language": "japanese",
+        "word": "猫",
+        "stage": -3,
+        "lookup_count": 5,
+        "reading": "reading-1",
+        "translation": "definition"
+      }
+    ],
+    "processed": [
+      {
+        "word": "日本語",
+        "lemma": "日本語",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [
+          23
+        ],
+        "sentence_index": 0
+      },
+      {
+        "word": "、",
+        "lemma": "、",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 0
+      },
+      {
+        "word": "猫",
+        "lemma": "猫",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      },
+      {
+        "word": "。",
+        "lemma": "。",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      },
+      {
+        "word": "日本語",
+        "lemma": "日本語",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 2
+      }
+    ],
+    "unique": [
+      "日本語",
+      "、",
+      "猫",
+      "。"
+    ],
+    "phrases": [
+      {
+        "id": 23,
+        "words": [
+          "日本語"
+        ],
+        "stage": -2
+      }
+    ]
+  },
+  {
+    "language": "thai",
+    "rows": [
+      {
+        "id": 100,
+        "user_id": 7,
+        "language": "thai",
+        "word": "สวัสดี",
+        "stage": 0,
+        "lookup_count": 4,
+        "reading": "reading-0",
+        "translation": "definition"
+      },
+      {
+        "id": 999,
+        "user_id": 7,
+        "language": "thai",
+        "word": "สวัสดี",
+        "stage": 1,
+        "lookup_count": 4,
+        "reading": "duplicate must not win",
+        "translation": "definition"
+      },
+      {
+        "id": 101,
+        "user_id": 7,
+        "language": "thai",
+        "word": "โลก",
+        "stage": -3,
+        "lookup_count": 5,
+        "reading": "reading-1",
+        "translation": "definition"
+      }
+    ],
+    "processed": [
+      {
+        "word": "สวัสดี",
+        "lemma": "สวัสดี",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [
+          23
+        ],
+        "sentence_index": 0
+      },
+      {
+        "word": "โลก",
+        "lemma": "โลก",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 0
+      },
+      {
+        "word": "สวัสดี",
+        "lemma": "สวัสดี",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      },
+      {
+        "word": "!",
+        "lemma": "!",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      }
+    ],
+    "unique": [
+      "สวัสดี",
+      "โลก",
+      "!"
+    ],
+    "phrases": [
+      {
+        "id": 23,
+        "words": [
+          "สวัสดี"
+        ],
+        "stage": -2
+      }
+    ]
+  },
+  {
+    "language": "korean",
+    "rows": [
+      {
+        "id": 100,
+        "user_id": 7,
+        "language": "korean",
+        "word": "안녕",
+        "stage": 0,
+        "lookup_count": 4,
+        "reading": "reading-0",
+        "translation": "definition"
+      },
+      {
+        "id": 999,
+        "user_id": 7,
+        "language": "korean",
+        "word": "안녕",
+        "stage": 1,
+        "lookup_count": 4,
+        "reading": "duplicate must not win",
+        "translation": "definition"
+      },
+      {
+        "id": 101,
+        "user_id": 7,
+        "language": "korean",
+        "word": "세계",
+        "stage": -3,
+        "lookup_count": 5,
+        "reading": "reading-1",
+        "translation": "definition"
+      }
+    ],
+    "processed": [
+      {
+        "word": "안녕",
+        "lemma": "안녕",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [
+          23
+        ],
+        "sentence_index": 0
+      },
+      {
+        "word": "세계",
+        "lemma": "세계",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 0
+      },
+      {
+        "word": "안녕",
+        "lemma": "안녕",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      },
+      {
+        "word": ".",
+        "lemma": ".",
+        "reading": "",
+        "lemma_reading": "",
+        "phrase_ids": [],
+        "sentence_index": 1
+      }
+    ],
+    "unique": [
+      "안녕",
+      "세계",
+      "."
+    ],
+    "phrases": [
+      {
+        "id": 23,
+        "words": [
+          "안녕"
+        ],
+        "stage": -2
+      }
+    ]
+  },
+  {
+    "language": "english",
+    "rows": [
+      {
+        "id": 1,
+        "user_id": 7,
+        "language": "english",
+        "word": "01",
+        "stage": 0,
+        "lookup_count": 0,
+        "reading": "01"
+      },
+      {
+        "id": 1,
+        "user_id": 7,
+        "language": "english",
+        "word": "1",
+        "stage": 1,
+        "lookup_count": 1,
+        "reading": "1"
+      },
+      {
+        "id": 1,
+        "user_id": 7,
+        "language": "english",
+        "word": "0",
+        "stage": 2,
+        "lookup_count": 2,
+        "reading": "0"
+      },
+      {
+        "id": 1,
+        "user_id": 7,
+        "language": "english",
+        "word": "9007199254740992",
+        "stage": 3,
+        "lookup_count": 3,
+        "reading": "9007199254740992"
+      },
+      {
+        "id": 1,
+        "user_id": 7,
+        "language": "english",
+        "word": "9007199254740993",
+        "stage": 4,
+        "lookup_count": 4,
+        "reading": "9007199254740993"
+      },
+      {
+        "id": 1,
+        "user_id": 7,
+        "language": "english",
+        "word": "1e0",
+        "stage": 5,
+        "lookup_count": 5,
+        "reading": "1e0"
+      },
+      {
+        "id": 1,
+        "user_id": 7,
+        "language": "english",
+        "word": "1e30",
+        "stage": 6,
+        "lookup_count": 6,
+        "reading": "1e30"
+      },
+      {
+        "id": 8,
+        "user_id": 7,
+        "language": "english",
+        "word": "-0",
+        "stage": 7,
+        "lookup_count": 7,
+        "reading": "-0"
+      },
+      {
+        "id": 9,
+        "user_id": 7,
+        "language": "english",
+        "word": "0.0",
+        "stage": 8,
+        "lookup_count": 8,
+        "reading": "0.0"
+      },
+      {
+        "id": 10,
+        "user_id": 7,
+        "language": "english",
+        "word": "9223372036854775808",
+        "stage": 9,
+        "lookup_count": 9,
+        "reading": "9223372036854775808"
+      },
+      {
+        "id": 11,
+        "user_id": 7,
+        "language": "english",
+        "word": "9223372036854775809",
+        "stage": 10,
+        "lookup_count": 10,
+        "reading": "9223372036854775809"
+      },
+      {
+        "id": 12,
+        "user_id": 7,
+        "language": "english",
+        "word": "9.223372036854776e18",
+        "stage": 11,
+        "lookup_count": 11,
+        "reading": "9.223372036854776e18"
+      },
+      {
+        "id": 13,
+        "user_id": 7,
+        "language": "english",
+        "word": "1e999",
+        "stage": 12,
+        "lookup_count": 12,
+        "reading": "1e999"
+      },
+      {
+        "id": 14,
+        "user_id": 7,
+        "language": "english",
+        "word": "2e999",
+        "stage": 13,
+        "lookup_count": 13,
+        "reading": "2e999"
+      },
+      {
+        "id": 15,
+        "user_id": 7,
+        "language": "english",
+        "word": " 1",
+        "stage": 14,
+        "lookup_count": 14,
+        "reading": " 1"
+      },
+      {
+        "id": 16,
+        "user_id": 7,
+        "language": "english",
+        "word": "1.00",
+        "stage": 15,
+        "lookup_count": 15,
+        "reading": "1.00"
+      }
+    ],
+    "processed": [
+      {
+        "word": "1",
+        "phrase_ids": []
+      },
+      {
+        "word": "01",
+        "phrase_ids": []
+      },
+      {
+        "word": "0",
+        "phrase_ids": []
+      },
+      {
+        "word": "00",
+        "phrase_ids": []
+      },
+      {
+        "word": "9007199254740993",
+        "phrase_ids": []
+      },
+      {
+        "word": "9007199254740992",
+        "phrase_ids": []
+      },
+      {
+        "word": "1.0",
+        "phrase_ids": []
+      },
+      {
+        "word": "1000000000000000000000000000000",
+        "phrase_ids": []
+      },
+      {
+        "word": "absent",
+        "phrase_ids": []
+      },
+      {
+        "word": "-0",
+        "phrase_ids": []
+      },
+      {
+        "word": "0.0",
+        "phrase_ids": []
+      },
+      {
+        "word": "9223372036854775808",
+        "phrase_ids": []
+      },
+      {
+        "word": "9223372036854775809",
+        "phrase_ids": []
+      },
+      {
+        "word": "9.223372036854776e18",
+        "phrase_ids": []
+      },
+      {
+        "word": "1e999",
+        "phrase_ids": []
+      },
+      {
+        "word": "2e999",
+        "phrase_ids": []
+      },
+      {
+        "word": " 1",
+        "phrase_ids": []
+      },
+      {
+        "word": "1.00",
+        "phrase_ids": []
+      }
+    ],
+    "unique": [
+      "01",
+      "1",
+      "0",
+      "9007199254740992",
+      "9007199254740993",
+      "1e0",
+      "1e30",
+      "-0",
+      "0.0",
+      "9223372036854775808",
+      "9223372036854775809",
+      "9.223372036854776e18",
+      "1e999",
+      "2e999",
+      " 1",
+      "1.00"
+    ],
+    "phrases": []
+  },
+  {
+    "language": "english",
+    "rows": [],
+    "processed": [
+      {
+        "word": "missing",
+        "phrase_ids": []
+      },
+      {
+        "word": "!",
+        "phrase_ids": []
+      }
+    ],
+    "unique": [],
+    "phrases": []
+  },
+  {
+    "language": "japanese",
+    "rows": [],
+    "processed": [],
+    "unique": [],
+    "phrases": []
+  }
+]
