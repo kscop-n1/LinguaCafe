@@ -324,29 +324,38 @@ class VueMigrationStaticTest extends TestCase
         $this->assertStringNotContainsString('.navigation-bottom-title', $styles);
     }
 
-    public function test_apache_vhost_compresses_json_exactly_once_inside_mod_deflate(): void
+    public function test_apache_vhost_adds_json_compression_without_replacing_the_stock_type_list(): void
     {
         $vhost = file_get_contents(base_path('docker/vhost.conf'));
-        $directive = 'AddOutputFilterByType DEFLATE application/json';
-
-        $this->assertSame(1, substr_count($vhost, $directive));
-
-        $lines = array_filter(
+        $active = array_values(array_filter(
             array_map('trim', explode("\n", $vhost)),
-            fn (string $line) => $line === $directive
+            fn (string $line) => $line !== '' && !str_starts_with($line, '#')
+        ));
+
+        $this->assertSame(
+            [
+                '<IfModule mod_filter.c>',
+                '<IfModule mod_deflate.c>',
+                'FilterDeclare JSONGZIP',
+                'FilterProvider JSONGZIP DEFLATE "%{CONTENT_TYPE} =~ m#^application/json(;|$)#"',
+                'FilterChain JSONGZIP',
+                '</IfModule>',
+                '</IfModule>',
+            ],
+            array_slice($active, array_search('<IfModule mod_filter.c>', $active, true), 7),
+            'JSON compression must be declared exactly once, inside mod_filter and mod_deflate guards.'
         );
-        $this->assertCount(1, $lines, 'The directive must be active, not commented out.');
+        $this->assertSame(1, substr_count($vhost, 'FilterProvider JSONGZIP DEFLATE'));
 
-        $moduleStart = strpos($vhost, '<IfModule mod_deflate.c>');
-        $moduleEnd = strpos($vhost, '</IfModule>', (int) $moduleStart);
-        $directivePosition = strpos($vhost, $directive);
+        // A virtual host level AddOutputFilterByType DEFLATE replaces the type list from
+        // mods-enabled/deflate.conf, which would stop compressing HTML, CSS and JavaScript.
+        foreach ($active as $line) {
+            $this->assertStringStartsNotWith('AddOutputFilterByType', $line);
+        }
 
-        $this->assertNotFalse($moduleStart);
-        $this->assertNotFalse($moduleEnd);
-        $this->assertGreaterThan($moduleStart, $directivePosition);
-        $this->assertLessThan($moduleEnd, $directivePosition);
-        $this->assertGreaterThan(strpos($vhost, '<VirtualHost'), $moduleStart);
-        $this->assertLessThan(strpos($vhost, '</VirtualHost>'), $moduleEnd);
+        $filterPosition = strpos($vhost, '<IfModule mod_filter.c>');
+        $this->assertGreaterThan(strpos($vhost, '<VirtualHost'), $filterPosition);
+        $this->assertLessThan(strpos($vhost, '</VirtualHost>'), $filterPosition);
     }
 
     public function test_routes_load_lazily_and_only_shell_components_are_registered_globally(): void
