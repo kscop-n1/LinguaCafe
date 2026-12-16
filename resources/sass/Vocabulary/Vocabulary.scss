@@ -8,6 +8,14 @@ div.v-list.filter-popup {
 }
 
 #vocabulary {
+    // The generic button rule in app.scss pads every button by 18px, which makes
+    // 3-digit page labels wider than the 48px minimum. Vocabulary.vue sizes the list
+    // from a fixed 58px slot (48px button and its margins), so keep the width.
+    .v-pagination .v-pagination__item button.v-btn {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+
     #filters .filter-menu {
         &.show-filters {
             display: none;

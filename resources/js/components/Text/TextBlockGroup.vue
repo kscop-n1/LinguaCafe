@@ -17,12 +17,12 @@
         <v-snackbar
             v-for="(snackBar, snackBarIndex) in snackBars"
             :key="'snackbar-' + snackBarIndex"
-            :value="true"
-            right
-            top
+            :model-value="true"
+            location="top right"
             :theme="$props.theme"
             color="foreground"
-            class="anki-snackbar rounded-lg mr-2"
+            rounded="lg"
+            class="anki-snackbar"
             height="108"
             :style="{'margin-top': ((snackBarIndex) * 124 + 16) + 'px'}"
             :timeout="-1"
@@ -37,8 +37,8 @@
                 <template v-if="snackBar.type =='update success'">Updated in anki</template>
 
                 <v-spacer />
-                <v-btn icon class="compact-action-button">
-                    <v-icon @click="removeSnackbar(snackBar.id)">mdi-close</v-icon>
+                <v-btn icon class="compact-action-button" aria-label="Close" @click="removeSnackbar(snackBar.id)">
+                    <v-icon>mdi-close</v-icon>
                 </v-btn>
             </div>
             <div class="py-2 px-4">
