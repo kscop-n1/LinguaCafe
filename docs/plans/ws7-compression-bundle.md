@@ -113,19 +113,25 @@ For the server side, the options were the vhost (chosen), `public/.htaccess` (eq
 `docker/vhost.conf`: add inside the existing `<VirtualHost *:80>`:
 
 ```apache
-    <IfModule mod_deflate.c>
-        AddOutputFilterByType DEFLATE application/json
+    <IfModule mod_filter.c>
+        <IfModule mod_deflate.c>
+            FilterDeclare JSONGZIP
+            FilterProvider JSONGZIP DEFLATE "%{CONTENT_TYPE} =~ m#^application/json(;|$)#"
+            FilterChain JSONGZIP
+        </IfModule>
     </IfModule>
 ```
 
-That is the whole server change. The behaviour below was observed in §1.2 and is re-proved in §7:
+**Correction after the build stage measured it.** The first design used a single `AddOutputFilterByType DEFLATE application/json` line. On the real Apache stack that line, placed in the virtual host, *replaces* the type list set in `mods-enabled/deflate.conf`: JSON was compressed, but HTML, JavaScript and manual files stopped being compressed (entry JS went from 456,503 B to 925,692 B on the wire). The probe in §1.2 only looked at JSON and static files that were not in the stock list, so it missed this. A named filter provider adds JSON without touching the stock list; the same measurement then showed HTML, JS and manual files unchanged. The static guard rejects any virtual-host-level `AddOutputFilterByType`.
+
+The behaviour below was observed on the stack and is re-proved in §7:
 
 - **Negotiation:**
   - With `Accept-Encoding: gzip`: `Content-Encoding: gzip` and `Vary: Accept-Encoding`.
   - With no `Accept-Encoding`, `identity`, `br` only, or `gzip;q=0`: identity body, with `Vary: Accept-Encoding` still set, so caches stay correct.
-- **No double compression:** mod_deflate skips responses that already carry `Content-Encoding`; PHP output compression is off.
-- **Scope:** only `application/json`. CSV, images, fonts, manual files and backups keep their current types and encodings. JS and CSS were already gzip-compressed by `deflate.conf`.
-- **Static JSON:** `/manifest.json` and `/build/manifest.json` now also compress (expected; shown in §1.2).
+- **No double compression:** mod_deflate skips responses that already carry `Content-Encoding`; PHP output compression is off. Decoding the gzip response once gives JSON; a second decode fails.
+- **Scope:** only `application/json`. CSV, images, fonts, manual files and backups keep their current types and encodings. JS, CSS, HTML and manual files stay compressed by `deflate.conf` exactly as before.
+- **Static JSON:** `/manifest.json` and `/build/manifest.json` now also compress (expected).
 - **Error JSON:** non-2xx JSON stays identity, as before (Apache's filter behaviour).
 
 ### 4.2 Frontend: meaningful split of the initial bundle (MQ-09)
@@ -179,7 +185,7 @@ Change set (prototype: `prototype-split.diff` plus `prototype-drop-lodash-global
      | App shell (Layout, dialogs, services) | about 40 kB |
 
    - **Why 500 kB is out of reach in WS-7:** Vuetify's global registration alone (about 616 kB) exceeds the default 500 kB. The two ways to remove it are both out of scope: a new dependency with a lock change (V4, still 677.65 kB), or a hand-kept list that is fragile against the five open PRs adding `v-*` tags (V6, still 846.84 kB). Vendor chunking would not shrink what an entry route downloads. So no behaviour-preserving WS-7 change reaches 500 kB.
-   - **Why 950:** it is the smallest 50 kB step above the measured 925.24 kB. Growth of about 25 kB (about 2.7 %) warns, where today's `3000` would hide 3× growth. It also stays stable against the open PRs: Vuetify tags they add are already registered, and their feature code lands in route chunks.
+   - **Why 950:** it is the smallest 50 kB step above the measured 925.24 kB (the final build is 925.69 kB, 293.86 kB gzip). Growth of about 25 kB (about 2.7 %) warns, where today's `3000` would hide 3× growth. It also stays stable against the open PRs: Vuetify tags they add are already registered, and their feature code lands in route chunks.
    - **If the final build exceeds 950 kB:** stop and report. Do not raise the limit again.
 
 `resources/js/vuetify.js`, `resources/js/router.ts`, Blade layouts, SCSS, templates, `package.json` and `package-lock.json` stay unchanged.
@@ -229,10 +235,10 @@ Work in the assigned worktree on the pipeline branch; build, probe and render on
   3. After a successful `afterEach('/books')`, a new failure recovers again.
   4. With no pending navigation, the target is the current location.
 - **`tests/Feature/VueMigrationStaticTest.php`, two new methods:**
-  - `docker/vhost.conf` contains `AddOutputFilterByType DEFLATE application/json` exactly once, inside `<IfModule mod_deflate.c>`. Match the substring with `substr_count`; do not use a regex that tolerates comments.
+  - the active (non-comment) lines of `docker/vhost.conf` contain the `FilterDeclare`/`FilterProvider`/`FilterChain` block exactly once inside the `mod_filter` and `mod_deflate` guards, and no line starts with `AddOutputFilterByType` (it would replace the stock type list).
   - Every `component:` in the route table of `resources/js/app.js` names a `const` bound to `() => import(` (count route entries; each identifier must match), and `app.js` has no `app.component(` calls other than the 5 shell globals (exact list equality).
 - **Mutation proof.** In a scratch copy, confirm that each new test fails in each of these cases:
-  - deleting the vhost line;
+  - deleting or commenting out a line of the vhost filter block, adding a vhost-level `AddOutputFilterByType`, or declaring the provider twice;
   - making one route eager (e.g. `import Review from …`);
   - re-adding one global `app.component('book', …)`;
   - removing the sessionStorage guard;
