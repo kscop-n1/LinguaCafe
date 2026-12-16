@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 import { createRouter, createWebHistory } from 'vue-router';
 import { createStore } from 'vuex';
 import vuetify from './vuetify';
+import { installChunkLoadRecovery } from './chunkLoadRecovery';
 
 import './bootstrap';
 import '../sass/app.scss';
@@ -101,6 +102,8 @@ const router = createRouter({
         { path: '/kanji/:character', component: KanjiDetails },
     ]
 })
+
+installChunkLoadRecovery(router);
 
 // vuex
 import SharedStore from './vuex/Shared.js';
