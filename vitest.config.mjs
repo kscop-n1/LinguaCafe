@@ -21,5 +21,11 @@ export default defineConfig({
         setupFiles: ['tests/frontend/setup.js'],
         include: ['tests/frontend/**/*.spec.js'],
         restoreMocks: true,
+        server: {
+            deps: {
+                // Vuetify ships raw .css imports that Node cannot load; let Vite process them.
+                inline: ['vuetify'],
+            },
+        },
     },
 });
