@@ -324,6 +324,70 @@ class VueMigrationStaticTest extends TestCase
         $this->assertStringNotContainsString('.navigation-bottom-title', $styles);
     }
 
+    public function test_apache_vhost_compresses_json_exactly_once_inside_mod_deflate(): void
+    {
+        $vhost = file_get_contents(base_path('docker/vhost.conf'));
+        $directive = 'AddOutputFilterByType DEFLATE application/json';
+
+        $this->assertSame(1, substr_count($vhost, $directive));
+
+        $lines = array_filter(
+            array_map('trim', explode("\n", $vhost)),
+            fn (string $line) => $line === $directive
+        );
+        $this->assertCount(1, $lines, 'The directive must be active, not commented out.');
+
+        $moduleStart = strpos($vhost, '<IfModule mod_deflate.c>');
+        $moduleEnd = strpos($vhost, '</IfModule>', (int) $moduleStart);
+        $directivePosition = strpos($vhost, $directive);
+
+        $this->assertNotFalse($moduleStart);
+        $this->assertNotFalse($moduleEnd);
+        $this->assertGreaterThan($moduleStart, $directivePosition);
+        $this->assertLessThan($moduleEnd, $directivePosition);
+        $this->assertGreaterThan(strpos($vhost, '<VirtualHost'), $moduleStart);
+        $this->assertLessThan(strpos($vhost, '</VirtualHost>'), $moduleEnd);
+    }
+
+    public function test_routes_load_lazily_and_only_shell_components_are_registered_globally(): void
+    {
+        $app = file_get_contents(base_path('resources/js/app.js'));
+
+        preg_match_all("/\{\s*path:\s*'[^']*',\s*component:\s*(\w+)\s*\}/", $app, $routes);
+        $this->assertSame(
+            substr_count($app, '{ path:'),
+            count($routes[1]),
+            'Every route entry must use a plain identifier as its component.'
+        );
+        $this->assertCount(15, $routes[1]);
+
+        foreach (array_unique($routes[1]) as $component) {
+            $this->assertSame(
+                1,
+                preg_match(
+                    '/^const ' . $component . " = \(\) => import\('\.\/components\/[^']+\.vue'\);$/m",
+                    $app
+                ),
+                $component . ' must be a lazy route component.'
+            );
+            $this->assertSame(
+                0,
+                preg_match('/^import ' . $component . ' from /m', $app),
+                $component . ' must not be imported eagerly.'
+            );
+        }
+
+        preg_match_all("/app\.component\('([^']+)'/", $app, $globals);
+        $this->assertSame(
+            ['language-selection-dialog', 'layout', 'logout-dialog', 'start-review-dialog', 'theme-selection-dialog'],
+            collect($globals[1])->sort()->values()->all()
+        );
+        $this->assertSame(5, substr_count($app, 'app.component('));
+
+        $this->assertSame(1, substr_count($app, "import { installChunkLoadRecovery } from './chunkLoadRecovery';"));
+        $this->assertSame(1, substr_count($app, "\ninstallChunkLoadRecovery(router);\n"));
+    }
+
     public function test_vocabulary_import_manual_link_targets_existing_markdown_section(): void
     {
         $dialog = file_get_contents(base_path("resources/js/components/Vocabulary/VocabularyImportDialog.vue"));
