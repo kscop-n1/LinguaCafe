@@ -7,7 +7,7 @@ This document serves as the primary entry point and developer guide for explorin
 ## 1. High-Level Architecture
 LinguaCafe is a self-hosted language learning application consisting of three main parts:
 1. **Laravel Backend (PHP 8.4+)**: Serves web/API routes, manages the database, queues background jobs, interacts with external translation services, and handles asset compilation.
-2. **Python Tokenizer Service (spaCy/Python 3.10)**: An external container running a Python microservice (listening on port `8678`) that handles text tokenization, subtitle parsing, and website/book imports.
+2. **Python Tokenizer Service (spaCy/Python 3.12)**: An external container running a Python microservice (listening on port `8678`) that handles text tokenization, subtitle parsing, and website/book imports.
 3. **Frontend (Vue 2 + Vuetify + Vuex)**: SPA components compiled via Laravel Mix (`webpack.mix.js`) providing an interactive reading, vocabulary lookup, and reviewing interface. *Note: An experimental Vue 3 + Vite + Tailwind migration project is located in `resources/vue3/`.*
 
 ---

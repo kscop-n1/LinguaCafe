@@ -1,3 +1,12 @@
+## Laravel 13 / MySQL 8.4 / Python 3.12
+
+Before starting the upgraded images on existing data, follow
+[the stack upgrade procedure](docs/upgrades/laravel13-mysql84-python312.md#mysql-release-owner-procedure).
+Back up and independently restore the database; check and convert legacy native-password
+accounts while still on MySQL 8.0. Keep a stopped pre-upgrade directory copy.
+MySQL 8.4 cannot be downgraded in place. Reinstall optional languages in admin settings
+once after the Python upgrade. Production migration remains a release-owner action.
+
 # Docker Update Safety Checklist
 
 Use this checklist before publishing or installing a new LinguaCafe image over an existing installation.

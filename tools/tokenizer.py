@@ -1,7 +1,29 @@
+# Persistent volumes may contain compiled dependencies from an older interpreter.
+# Remove that entire tree before importing ANY third-party package or its metadata.
+import os
+import sys
+from pathlib import Path
+from importlib.metadata import version
+
+MODEL_ROOT = Path('/var/www/html/storage/app/model')
+sys.path[:] = [entry for entry in sys.path
+               if not Path(entry).resolve().is_relative_to(MODEL_ROOT)]
+SPACY_SERIES = '.'.join(version('spacy').split('.')[:2])
+MODEL_DIR = MODEL_ROOT / f'py{sys.version_info.major}.{sys.version_info.minor}-spacy{SPACY_SERIES}'
+# Image dependencies always take precedence over optional model wheels.
+sys.path.append(str(MODEL_DIR))
+
+model_name = {'ja-core-news-sm': 'Japanese', 'ko-core-news-sm': 'Korean', 'ru-core-news-sm': 'Russian', 'uk-core-news-sm': 'Ukrainian', 'zh-core-web-sm': 'Chinese', 'tr-core-news-md': 'Turkish', 'spacy-thai': 'Thai'}
+
+legacy_languages = sorted({language for name, language in model_name.items()
+                           if any(MODEL_ROOT.glob(name.replace('-', '_') + '-*.dist-info'))})
+if legacy_languages:
+    print('Legacy optional models ignored; reinstall in language settings: '
+          + ', '.join(legacy_languages), file=sys.stderr, flush=True)
+
 from bottle import route, request, response, run, BaseRequest, HTTPResponse
 BaseRequest.MEMFILE_MAX = 1024 * 1024 * 100
 from spacy.language import Language
-import sys
 import json
 import pykakasi
 import spacy
@@ -526,7 +548,7 @@ def getYoutubeSubtitles():
     videoId = parse.parse_qs(parsedUrl.query)['v'][0]
 
     try:
-        subtitles = YouTubeTranscriptApi.list_transcripts(videoId)
+        subtitles = YouTubeTranscriptApi().list(videoId)
     except TranscriptsDisabled: 
         return json.dumps(list())
 
@@ -536,7 +558,7 @@ def getYoutubeSubtitles():
             'language': subtitle.language, 
             'languageLowerCase': subtitle.language.lower(), 
             'languageCode': subtitle.language_code, 
-            'text': '\n'.join(line['text'] for line in subtitle.fetch())
+            'text': '\n'.join(line.text for line in subtitle.fetch())
         })
 
     
@@ -576,76 +598,54 @@ def getWebsiteText():
     return json.dumps(article.text);
 
 # Language model management
-model_url: dict[str, str] = {
-    "Japanese": "https://github.com/explosion/spacy-models/releases/download/ja_core_news_sm-3.7.0/ja_core_news_sm-3.7.0-py3-none-any.whl",
-    "Korean": "https://github.com/explosion/spacy-models/releases/download/ko_core_news_sm-3.7.0/ko_core_news_sm-3.7.0-py3-none-any.whl",
-    "Russian": "https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.7.0/ru_core_news_sm-3.7.0-py3-none-any.whl",
-    "Ukrainian": "https://github.com/explosion/spacy-models/releases/download/uk_core_news_sm-3.7.0/uk_core_news_sm-3.7.0-py3-none-any.whl",
-    "Chinese": "https://github.com/explosion/spacy-models/releases/download/zh_core_web_sm-3.7.0/zh_core_web_sm-3.7.0-py3-none-any.whl",
-    "Turkish": "https://huggingface.co/turkish-nlp-suite/tr_core_news_md/resolve/main/tr_core_news_md-1.0-py3-none-any.whl",
-    "Thai": "spacy_thai",
-}
-
-model_name: dict[str, str] = {
-    "ja-core-news-sm": "Japanese",
-    "ko-core-news-sm": "Korean",
-    "ru-core-news-sm": "Russian",
-    "uk-core-news-sm": "Ukrainian",
-    "zh-core-web-sm": "Chinese",
-    "tr-core-news-md": "Turkish",
-    "spacy-thai": "Thai",
+# Immutable model wheel URLs with verified SHA-256 digests. Dependencies are image-owned.
+model_url = {
+    "Japanese": "https://github.com/explosion/spacy-models/releases/download/ja_core_news_sm-3.8.0/ja_core_news_sm-3.8.0-py3-none-any.whl#sha256=65693016b7cf33ffa845af3523a9c9b8d9aabae85dfc2e46731513a5e03def04",
+    "Korean": "https://github.com/explosion/spacy-models/releases/download/ko_core_news_sm-3.8.0/ko_core_news_sm-3.8.0-py3-none-any.whl#sha256=15486b93a22ec8ee43f787390afdb4e2086851573eb12b69dd2c4f2a95b3e0a4",
+    "Russian": "https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl#sha256=69978d47b43e2c4f329bebdb155e8e9d3861bba1a58ba25551419dae7d7e07fc",
+    "Ukrainian": "https://github.com/explosion/spacy-models/releases/download/uk_core_news_sm-3.8.0/uk_core_news_sm-3.8.0-py3-none-any.whl#sha256=d20adb50b42c0dcfdedf4994dabcb96789a64983a9ab560d0c6c38a59e8efb58",
+    "Chinese": "https://github.com/explosion/spacy-models/releases/download/zh_core_web_sm-3.8.0/zh_core_web_sm-3.8.0-py3-none-any.whl#sha256=7de3bd267176b9b2a8defb6997c1cd296da16c57b5e712f72ea44a51755421c8",
+    "Turkish": "https://huggingface.co/turkish-nlp-suite/tr_core_news_md/resolve/51bc54edc1a83aec3c3dd05218ac46541c44f42c/tr_core_news_md-1.0-py3-none-any.whl#sha256=be81b4e7d5b9750db29bddf6d429a070d35acdcac32dfd02983aee7a2da4d1da",
+    "Thai": "https://files.pythonhosted.org/packages/d1/05/83d46cea4cb48387f50a027a018eb3fbd31650b7b2ae07b024e7786436b8/spacy_thai-0.7.8-py3-none-any.whl#sha256=b3d9b20f9d02a506f638c4d54712b938cf29d078fbe3228d85f2b7f1c7c05bd2"
 }
 
 @route('/models/install', method = 'POST')
 def model_install():
-    """Installs the given language model from Spacy.
-    Valid languages are 'ja', 'ko', 'ru', 'uk', 'zh'.
-    Thai and vietnamese support can be added later."""
+    """Install only a pinned model wheel; never install dependencies in storage."""
     response.headers['Content-Type'] = 'application/json'
     lang = request.json.get('language')
+    if lang not in model_url:
+        return HTTPResponse(status=400, body="Unknown optional language")
+    env = os.environ.copy()
+    env.pop('PYTHONPATH', None)
     try:
-        subprocess.check_output(
-            [
-                "pip",
-                "install",
-                "--target=/var/www/html/storage/app/model",
-                model_url[lang],
-            ]
-        )
-        if lang == "Thai":
-            subprocess.check_output([
-                "pip",
-                "install",
-                "--target=/var/www/html/storage/app/model",
-                "tzdata"])
-        # https://stackoverflow.com/questions/78634235
-        if lang == "Turkish":
-            subprocess.check_output([
-                "pip",
-                "install",
-                "--target=/var/www/html/storage/app/model",
-                "numpy<2.0.0",
-                "--upgrade"])
+        subprocess.check_output([
+            sys.executable, "-m", "pip", "install", "--no-deps", "--no-cache-dir",
+            "--upgrade", "--target", str(MODEL_DIR), model_url[lang],
+        ], env=env)
         importlib.invalidate_caches()
-        return HTTPResponse(status=200, body="Language and dependencies installed correctly")
+        return HTTPResponse(status=200, body="Language installed correctly")
     except subprocess.CalledProcessError as e:
         return HTTPResponse(status=500, body=f"Error: {e}")
 
 
 @route('/models/list', method = 'GET')
 def model_installed():
-    """Returns the list of all installed python packages"""
+    """List model wheels installed for this Python and spaCy series only."""
     response.headers['Content-Type'] = 'application/json'
+    if not MODEL_DIR.is_dir():
+        return json.dumps([])
+    env = os.environ.copy()
+    env.pop('PYTHONPATH', None)
     try:
         result = subprocess.run(
-            ["pip", "list"], capture_output=True, text=True, check=True
+            [sys.executable, "-m", "pip", "list", "--path", str(MODEL_DIR), "--format=json"],
+            capture_output=True, text=True, check=True, env=env,
         )
-        installed = result.stdout.splitlines()[2:]
-        package_names = [pkg.split()[0] for pkg in installed if pkg.strip()]
-        installed_models = [model_name[lang] for lang in package_names if lang in model_name]
-        return json.dumps(installed_models)
+        package_names = {pkg['name'].lower().replace('_', '-') for pkg in json.loads(result.stdout)}
+        return json.dumps(sorted(model_name[name] for name in package_names if name in model_name))
     except subprocess.CalledProcessError as e:
-        return HTTPResponse(status=200, body=f"Error: {e}")
+        return HTTPResponse(status=500, body=f"Error: {e}")
 
 
 @route('/models/remove', method = 'DELETE')
