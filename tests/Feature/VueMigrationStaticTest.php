@@ -160,6 +160,46 @@ class VueMigrationStaticTest extends TestCase
         $this->assertSame([], $failures);
     }
 
+    public function test_ws4_anki_snackbar_and_pagination_use_vuetify_3_contract(): void
+    {
+        $component = file_get_contents(base_path('resources/js/components/Text/TextBlockGroup.vue'));
+        $this->assertSame(1, preg_match('/<v-snackbar\b[^>]*>/s', $component, $snackbar));
+        $tag = $snackbar[0];
+
+        $this->assertStringContainsString('location="top right"', $tag);
+        $this->assertStringContainsString(':model-value="true"', $tag);
+        $this->assertSame(0, preg_match('/\s:value=/', $tag), 'Vuetify 2 snackbar value prop');
+        $this->assertSame(0, preg_match('/\sright(\s|>|=)/', $tag), 'Vuetify 2 snackbar right prop');
+        $this->assertSame(0, preg_match('/\stop(\s|>|=)/', $tag), 'Vuetify 2 snackbar top prop');
+
+        $styles = file_get_contents(base_path('resources/sass/Text/TextBlockGroup.scss'));
+        $this->assertStringContainsString('.v-snackbar__wrapper', $styles);
+        $this->assertStringNotContainsString('.v-snack__', $styles);
+        $this->assertMatchesRegularExpression(
+            '/\.v-overlay-container \.v-overlay\.anki-snackbar\s*\{[^}]*background:\s*transparent;/',
+            $styles,
+            'The snackbar overlay root must stay transparent in the dark theme'
+        );
+        $this->assertStringContainsString('min(320px, calc(100vw - 16px))', $styles);
+        $this->assertMatchesRegularExpression(
+            '/<v-btn\b[^>]*aria-label="Close"[^>]*@click="removeSnackbar\(snackBar\.id\)"/s',
+            $component
+        );
+
+        $layout = file_get_contents(base_path('resources/js/components/Admin/AdminSettingsLayout.vue'));
+        $this->assertStringNotContainsString('params.page !== undefined', $layout);
+
+        $app = file_get_contents(base_path('resources/sass/app.scss'));
+        $this->assertMatchesRegularExpression(
+            '/\.v-pagination \.v-pagination__item--is-active \.v-btn \.v-btn__overlay\s*\{\s*opacity:\s*0;/',
+            $app
+        );
+
+        $vocabulary = file_get_contents(base_path('resources/js/components/Vocabulary/Vocabulary.vue'));
+        $this->assertStringNotContainsString('windowWidth', $vocabulary);
+        $this->assertStringContainsString('new ResizeObserver', $vocabulary);
+    }
+
     public function test_chapter_table_footer_menus_use_custom_activator_positioning(): void
     {
         $files = [
