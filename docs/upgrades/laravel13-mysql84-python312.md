@@ -32,7 +32,7 @@ in-place downgrade is unsupported. The official [Oracle lifetime support table](
 The following searches were repeated over application, configuration, routes,
 migrations, tests and Blade views. No database migration is added.
 
-| Guide item (impact) | Repository evidence | Handling |
+| Guide item (impact) | Evidence from the pre-upgrade baseline | Handling |
 | --- | --- | --- |
 | Updating dependencies (High) | `composer.json:9` framework `^12.0`; `composer.json:13` tinker `^2.10`; `composer.json:29` phpunit `^11.5`; Boost and Pest not installed | framework `^13.0`, tinker `^3.0`, phpunit `^12.5`; Boost and Pest not applicable |
 | Laravel installer | Not part of the build | Not applicable |
@@ -80,7 +80,10 @@ were on [8.0, unsupported since July 2026](https://symfony.com/releases/8.0).
 Compatibility and a clean advisory audit alone do not establish vendor support.
 The root Composer conflicts exclude that unsupported minor for each affected
 component; the lock selects [7.4 LTS, maintained through November 2029](https://symfony.com/releases/7.4).
-Laravel 13 accepts that line. These constraints prevent a future dependency
+Laravel 13 accepts that line. A renewed audit on December 16 found newly
+published advisories affecting six locked Symfony components. The lock was
+renewed to the patched 7.4.27 releases, and all dependent checks were rerun.
+These constraints prevent a future dependency
 update from silently selecting 8.0 again without adding unused direct dependencies.
 
 
