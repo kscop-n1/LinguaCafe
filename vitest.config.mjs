@@ -21,9 +21,9 @@ export default defineConfig({
         setupFiles: ['tests/frontend/setup.js'],
         include: ['tests/frontend/**/*.spec.js'],
         restoreMocks: true,
-        // Vuetify ships component CSS imports; they must go through Vite instead of Node
         server: {
             deps: {
+                // Vuetify ships raw .css imports that Node cannot load; let Vite process them.
                 inline: ['vuetify'],
             },
         },

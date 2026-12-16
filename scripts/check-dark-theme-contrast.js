@@ -10,6 +10,7 @@ const appStylesPath = path.join(root, 'resources/sass/app.scss');
 const homeStylesPath = path.join(root, 'resources/sass/Home/Home.scss');
 const reviewStylesPath = path.join(root, 'resources/sass/Review/Review.scss');
 const interactiveTextStylesPath = path.join(root, 'resources/sass/Text/InteractiveTextStyling.scss');
+const textBlockGroupStylesPath = path.join(root, 'resources/sass/Text/TextBlockGroup.scss');
 
 function loadThemes() {
     const source = fs.readFileSync(themesPath, 'utf8').replace(/export\s+default/, 'module.exports =');
@@ -57,6 +58,7 @@ const appCss = fs.readFileSync(appStylesPath, 'utf8');
 const homeCss = fs.readFileSync(homeStylesPath, 'utf8');
 const reviewCss = fs.readFileSync(reviewStylesPath, 'utf8');
 const interactiveTextCss = fs.readFileSync(interactiveTextStylesPath, 'utf8');
+const textBlockGroupCss = fs.readFileSync(textBlockGroupStylesPath, 'utf8');
 const failures = [];
 
 for (const token of [
@@ -251,6 +253,14 @@ if (!primaryChipBlock || !primaryChipBlock[0].includes('--v-theme-on-primary')) 
 const tableCellBlock = css.match(/\.v-data-table \.v-table__wrapper > table > tbody > tr > td\s*\{[\s\S]*?\n    }/);
 if (!tableCellBlock || !tableCellBlock[0].includes('--v-theme-border')) {
     failures.push('Dark data-table row boundaries must use the shared border token.');
+}
+
+// The Anki snackbar root is a full-viewport overlay. The shared dark overlay rule
+// paints every themed overlay root, so the snackbar root needs a transparent
+// background that is more specific than `.v-overlay-container .v-theme--dark`.
+if (css.includes('.v-overlay-container .v-theme--dark')
+    && !/\.v-overlay-container \.v-overlay\.anki-snackbar\s*\{[^}]*background:\s*transparent;/.test(textBlockGroupCss)) {
+    failures.push('The dark Anki snackbar overlay root must stay transparent so it does not hide the reader.');
 }
 
 if (failures.length > 0) {
