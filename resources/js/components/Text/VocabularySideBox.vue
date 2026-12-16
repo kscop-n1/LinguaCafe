@@ -292,9 +292,11 @@
 </template>
 
 <script>
+import VocabularySearchBox from './VocabularySearchBox.vue';
     import { mapState } from 'vuex';
     
     export default {
+    components: { VocabularySearchBox },
         props: {
             language: String,
             autoHighlightWords: Boolean,

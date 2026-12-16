@@ -112,7 +112,10 @@
 </template>
 
 <script>
+import AdminInstallLanguageDialog from './AdminInstallLanguageDialog.vue';
+import AdminUninstallLanguagesDialog from './AdminUninstallLanguagesDialog.vue';
     export default {
+    components: { AdminInstallLanguageDialog, AdminUninstallLanguagesDialog },
         data: function() {
             return {
                 languages: [],

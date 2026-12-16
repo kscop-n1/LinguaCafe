@@ -156,10 +156,14 @@
 </template>
 
 <script>
+import NoBookCoverIcon from '../Icons/NoBookCoverIcon.vue';
+import BookChapters from './BookChapters.vue';
+import EditBookChapterDialog from './EditBookChapterDialog.vue';
     import {formatNumber} from './../../helper.js';
     import { DefaultLocalStorageManager } from './../../services/LocalStorageManagerService';
 
     export default {
+    components: { NoBookCoverIcon, BookChapters, EditBookChapterDialog },
         data: function() {
             return {
                 wordCountDisplayType: DefaultLocalStorageManager.loadSetting('word-count-display-type') || 0,

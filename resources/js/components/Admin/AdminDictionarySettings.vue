@@ -114,8 +114,13 @@
 </template>
 
 <script>
+import ErrorDialog from '../Dialogs/ErrorDialog.vue';
+import AdminDeleteDictionaryDialog from './AdminDeleteDictionaryDialog.vue';
+import AdminEditDictionaryDialog from './AdminEditDictionaryDialog.vue';
+import AdminDictionaryImportDialog from './AdminDictionaryImportDialog.vue';
     import {formatNumber} from './../../helper.js';
     export default {
+    components: { ErrorDialog, AdminDeleteDictionaryDialog, AdminEditDictionaryDialog, AdminDictionaryImportDialog },
         data: function() {
             return {
                 loading: true,

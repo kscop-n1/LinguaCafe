@@ -16,7 +16,10 @@
 </template>
 
 <script>
+import UserSettingsThemes from './ThemeSettings/UserSettingsThemes.vue';
+import UserSettingsAccount from './UserSettingsAccount.vue';
     export default {
+    components: { UserSettingsThemes, UserSettingsAccount },
         data: function() {
             return {
                 tab: 0,
