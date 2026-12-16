@@ -267,9 +267,13 @@
 </template>
 
 <script>
+import EditBookChapterDialog from './EditBookChapterDialog.vue';
+import DeleteBookChapterDialog from './DeleteBookChapterDialog.vue';
+import ErrorDialog from '../Dialogs/ErrorDialog.vue';
     import { onScopeDispose } from 'vue';
     import {formatNumber} from './../../helper.js';
     export default {
+    components: { EditBookChapterDialog, DeleteBookChapterDialog, ErrorDialog },
         data: function() {
             return {
                 book: null,

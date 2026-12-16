@@ -252,9 +252,11 @@
 
 
 <script>
+import VocabularySearchBox from './VocabularySearchBox.vue';
 import { mapState } from 'vuex';
 
 export default {
+    components: { VocabularySearchBox },
     data: function() {
         return {
             // data for word

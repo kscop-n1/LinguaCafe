@@ -120,7 +120,9 @@
 </template>
 
 <script>
+import AdminEditUserDialog from '../Admin/AdminEditUserDialog.vue';
     export default {
+    components: { AdminEditUserDialog },
         props: {
             userCount: Number
         },

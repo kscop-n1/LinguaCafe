@@ -39,7 +39,15 @@
 </template>
 
 <script>
+import AdminDashboard from './AdminDashboard.vue';
+import AdminUserSettings from './AdminUserSettings.vue';
+import AdminLanguageSettings from './AdminLanguageSettings.vue';
+import AdminFontTypeSettings from './AdminFontTypeSettings.vue';
+import AdminDictionarySettings from './AdminDictionarySettings.vue';
+import AdminApiSettings from './AdminApiSettings.vue';
+import AdminReviewSettings from './AdminReviewSettings.vue';
     export default {
+    components: { AdminDashboard, AdminUserSettings, AdminLanguageSettings, AdminFontTypeSettings, AdminDictionarySettings, AdminApiSettings, AdminReviewSettings },
         data: function() {
             return {
                 tab: 0,

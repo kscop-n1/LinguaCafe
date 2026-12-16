@@ -212,7 +212,18 @@
 </template>
 
 <script>
+import ImportTypeSelection from './ImportTypeSelection.vue';
+import ImportPlainTextSource from './ImportSource/ImportPlainTextSource.vue';
+import ImportTextFileSource from './ImportSource/ImportTextFileSource.vue';
+import ImportSubtitleFileSource from './ImportSource/ImportSubtitleFileSource.vue';
+import ImportEbookFileSource from './ImportSource/ImportEbookFileSource.vue';
+import ImportYoutubeSubtitleSource from './ImportSource/ImportYoutubeSubtitleSource.vue';
+import ImportJellyfinSubtitleSource from './ImportSource/ImportJellyfinSubtitleSource.vue';
+import ImportWebsiteSource from './ImportSource/ImportWebsiteSource.vue';
+import ImportLibraryOptions from './ImportLibraryOptions.vue';
+import ImportOptions from './ImportOptions.vue';
     export default {
+    components: { ImportTypeSelection, ImportPlainTextSource, ImportTextFileSource, ImportSubtitleFileSource, ImportEbookFileSource, ImportYoutubeSubtitleSource, ImportJellyfinSubtitleSource, ImportWebsiteSource, ImportLibraryOptions, ImportOptions },
         data: function() {
             return {
                 importLoading: false,

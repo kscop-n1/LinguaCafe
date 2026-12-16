@@ -335,6 +335,9 @@
 </template>
 
 <script>
+import TextBlockGroup from '../Text/TextBlockGroup.vue';
+import ReviewHotkeyInformationDialog from './ReviewHotkeyInformationDialog.vue';
+import ReviewSettings from './ReviewSettings.vue';
     import moment from 'moment';
     import TextToSpeechService from './../../services/TextToSpeechService';
     import {formatNumber} from './../../helper.js';
@@ -342,6 +345,7 @@
     import { DefaultLocalStorageManager } from './../../services/LocalStorageManagerService';
 
     export default {
+    components: { TextBlockGroup, ReviewHotkeyInformationDialog, ReviewSettings },
         data: function() {
             return {
                 textToSpeechService: null,

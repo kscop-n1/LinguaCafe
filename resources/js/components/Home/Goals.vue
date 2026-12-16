@@ -28,7 +28,10 @@
 </template>
 
 <script>
+import Goal from './Goal.vue';
+import EditGoalDialog from './EditGoalDialog.vue';
     export default {
+    components: { Goal, EditGoalDialog },
         data: function() {
             return {
                 goals: [],
