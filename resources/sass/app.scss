@@ -126,6 +126,18 @@
     background: rgb(var(--v-theme-foreground));
 }
 
+// Vuetify 3 marks the current page with --is-active. Its overlay is drawn in the
+// text colour at full opacity, which hides the page number in both themes.
+.v-theme--light.v-pagination .v-pagination__item--is-active .v-btn {
+    background: rgb(var(--v-theme-text));
+    border-color: rgb(var(--v-theme-text));
+    color: rgb(var(--v-theme-foreground));
+}
+
+.v-pagination .v-pagination__item--is-active .v-btn .v-btn__overlay {
+    opacity: 0;
+}
+
 // v-menu
 .v-overlay__content .v-theme--light.v-list-item:not(.v-list-item--active):not(.v-list-item--disabled) {
     background-color: rgb(var(--v-theme-foreground));

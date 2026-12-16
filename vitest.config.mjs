@@ -23,7 +23,7 @@ export default defineConfig({
         restoreMocks: true,
         server: {
             deps: {
-                // Vuetify imports its own stylesheets from JavaScript.
+                // Vuetify ships raw .css imports that Node cannot load; let Vite process them.
                 inline: ['vuetify'],
             },
         },

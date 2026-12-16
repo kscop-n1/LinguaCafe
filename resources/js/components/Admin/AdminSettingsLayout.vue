@@ -70,9 +70,10 @@
         beforeMount() {
         },
         mounted() {
-            if (this.$route.params.page !== undefined) {
-                this.tab = this.tabIndexes[this.$route.params.page];
-            } 
+            // vue-router 4 reports a missing optional param as '', so /admin and
+            // unknown pages fall back to the Dashboard tab.
+            const page = this.$route.params.page;
+            this.tab = Object.hasOwn(this.tabIndexes, page) ? this.tabIndexes[page] : 0;
         },
         methods: {
             tabChanged(event) {

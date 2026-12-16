@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Vocabulary from '../../resources/js/components/Vocabulary/Vocabulary.vue';
+import { nextTick } from 'vue';
 
 function deferred() {
     let resolve;
@@ -153,5 +154,76 @@ describe('Vocabulary stale response protection', () => {
         expect(consoleError).not.toHaveBeenCalled();
 
         wrapper.unmount();
+    });
+});
+
+describe('Vocabulary pagination width contract', () => {
+    let observers;
+
+    beforeEach(() => {
+        document.body.innerHTML = '<div id="app"></div>';
+        observers = [];
+        vi.stubGlobal('ResizeObserver', class {
+            constructor(callback) { this.callback = callback; observers.push(this); }
+            observe(target) { this.target = target; }
+            disconnect() { this.disconnected = true; }
+        });
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        document.body.innerHTML = '';
+    });
+
+    // A pagination item takes 48px plus 4.8px margins on both sides (58px slot).
+    // The widest layout is prev, first, ellipsis, tv pages, ellipsis, last, next: tv + 4 slots.
+    it.each([
+        [174, 1, false],
+        [232, 1, false],
+        [290, 1, true],
+        [342, 1, true],
+        [405, 1, true],
+        [406, 3, false],
+        [464, 4, false],
+        [652, 7, false],
+        [696, 8, false],
+        [812, 10, false],
+        [1136, 10, false],
+    ])('sizes %ipx of measured room to total-visible %i (first and last buttons: %s)', async (width, expected, firstLast) => {
+        const wrapper = mountVocabulary([deferred()]);
+        wrapper.vm.paginationWidth = width;
+        await nextTick();
+
+        // Read what the v-pagination stub actually receives, not a recomputed template expression.
+        const attributes = wrapper.findComponent({ ref: 'pagination' }).attributes();
+        expect(attributes['total-visible']).toBe(String(expected));
+        expect(attributes['show-first-last-page']).toBe(String(firstLast));
+        expect(wrapper.vm.paginationTotalVisible).toBe(expected);
+
+        wrapper.unmount();
+    });
+
+    it('sizes the pagination from the measured pagination box, not from the window width', async () => {
+        vi.stubGlobal('innerWidth', 1440);
+        const wrapper = mountVocabulary([deferred()]);
+        const box = wrapper.vm.$refs.pagination.$el;
+        let boxWidth = 300;
+        Object.defineProperty(box, 'clientWidth', { configurable: true, get: () => boxWidth });
+
+        expect(observers).toHaveLength(1);
+        expect(observers[0].target).toBe(box);
+
+        observers[0].callback();
+        await flushPromises();
+        expect(wrapper.vm.paginationWidth).toBe(300);
+        expect(wrapper.vm.paginationTotalVisible).toBe(1);
+
+        boxWidth = 1000;
+        observers[0].callback();
+        await flushPromises();
+        expect(wrapper.vm.paginationTotalVisible).toBe(10);
+
+        wrapper.unmount();
+        expect(observers[0].disconnected).toBe(true);
     });
 });
