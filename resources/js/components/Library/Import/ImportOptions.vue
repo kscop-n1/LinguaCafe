@@ -48,7 +48,7 @@
                 min="200"
                 max="20000"
                 type="Number"
-                @keyup="importOptionsChanged"
+                @update:model-value="importOptionsChanged"
                 @click="importOptionsChanged"
                 :rules="[rules.maximumCharactersPerChapter]"
             ></v-text-field>
@@ -94,11 +94,12 @@
         },
         methods: {
             importOptionsChanged() {
-                var valid = this.$refs.importOptionsForm.validate();
+                // Vuetify 3 validate() returns a Promise, so the field rule is applied
+                // to the current value instead.
                 this.$emit('import-options-changed', {
                     maximumCharactersPerChapter: this.maximumCharactersPerChapter,
                     eBookChapterSortMethod: this.eBookChapterSortMethod,
-                    isValid: valid
+                    isValid: this.rules.maximumCharactersPerChapter(this.maximumCharactersPerChapter) === true
                 });
             }
         }

@@ -33,10 +33,6 @@
     }
 }
 
-#import-stepper .v-stepper__wrapper {
-    overflow: visible;
-}
-
 @media (max-width: 700px) {
     #supported-dictionaries {
         .dictionary {
@@ -65,12 +61,35 @@
     }
 }
 
-@media (max-width: 650px) {
-    #custom-dictionary-import-dialog .v-stepper__content{
-        padding: 0px;
-        padding-top: 16px;  
-    }
+// The four step labels need about 730px; below that the header wraps instead
+// of running past the stepper sheet.
+@media (max-width: 850px) {
+    #custom-dictionary-import-dialog,
+    #supported-dictionary-import-dialog {
+        .v-stepper-window {
+            margin: 16px 0 0;
+        }
 
+        #import-stepper .v-stepper-header {
+            min-height: auto;
+            flex-wrap: wrap;
+            row-gap: 8px;
+        }
+
+        #import-stepper .v-stepper-item {
+            flex: 1 1 45%;
+            min-height: 56px;
+            padding-left: 4px;
+            padding-right: 4px;
+        }
+
+        #import-stepper .v-divider {
+            display: none;
+        }
+    }
+}
+
+@media (max-width: 650px) {
     #dictionary-color-picker > * {
         display: none;
     }

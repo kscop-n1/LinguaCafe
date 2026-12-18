@@ -18,31 +18,44 @@
             <v-stepper id="import-stepper" v-model="stepperPage" elevation="0" class="pb-0" min-height="620px">
                 <!-- Stepper header -->
                 <v-stepper-header>
-                    <v-stepper-step :complete="stepperPage > 1" step="1">
-                        Dictionary information
-                        <small>Name, database table, language</small>
-                    </v-stepper-step>
-                    <v-divider/>
-                    
-                    <v-stepper-step :complete="stepperPage > 2" step="2">
-                        Dictionary file
-                        <small>Select the dictionary file</small>
-                    </v-stepper-step>
+                    <v-stepper-item
+                        :value="1"
+                        :complete="stepperPage > 1"
+                        color="primary"
+                        title="Dictionary information"
+                        subtitle="Name, database table, language"
+                    ></v-stepper-item>
                     <v-divider/>
 
-                    <v-stepper-step :complete="stepperPage > 3" step="3">
-                        Overview
-                        <small>Confirm that all data is correct</small>
-                    </v-stepper-step>
+                    <v-stepper-item
+                        :value="2"
+                        :complete="stepperPage > 2"
+                        color="primary"
+                        title="Dictionary file"
+                        subtitle="Select the dictionary file"
+                    ></v-stepper-item>
+                    <v-divider/>
 
-                    <v-stepper-step :complete="stepperPage > 4" step="4">
-                        Finish
-                    </v-stepper-step>
+                    <v-stepper-item
+                        :value="3"
+                        :complete="stepperPage > 3"
+                        color="primary"
+                        title="Overview"
+                        subtitle="Confirm that all data is correct"
+                    ></v-stepper-item>
+                    <v-divider/>
+
+                    <v-stepper-item
+                        :value="4"
+                        :complete="stepperPage > 4"
+                        color="primary"
+                        title="Finish"
+                    ></v-stepper-item>
                 </v-stepper-header>
 
-                <v-stepper-items>
+                <v-stepper-window class="no-background">
                     <!-- Step 1: dictionary data -->
-                    <v-stepper-content step="1">
+                    <v-stepper-window-item :value="1">
                         <div v-if="!configFileLoading">
                             <!-- Source language -->
                             <label class="font-weight-bold">Source language</label>
@@ -142,10 +155,10 @@
                                 <v-color-picker hide-inputs v-model="dictionary.color" />
                             </v-menu>
                         </div>
-                    </v-stepper-content>
+                    </v-stepper-window-item>
 
                     <!-- Step 2: dictionary file -->
-                    <v-stepper-content step="2">
+                    <v-stepper-window-item :value="2">
                         <v-alert
                             class="rounded-lg"
                             color="primary"
@@ -212,10 +225,10 @@
                         >
                             The file has been tested without any errors. It contains {{ fileRecordCount }} records.
                         </v-alert>
-                    </v-stepper-content>
+                    </v-stepper-window-item>
                     
                     <!-- Step 3: overview -->
-                    <v-stepper-content step="3">
+                    <v-stepper-window-item :value="3">
                         <label class="font-weight-bold">Overview</label>
                         <v-table class="border no-hover rounded-lg" v-if="dictionary.file">
                             <tbody>
@@ -289,10 +302,10 @@
                                 </tr>
                             </tbody>
                         </v-table>
-                    </v-stepper-content>
+                    </v-stepper-window-item>
 
                     <!-- Step 4: finish -->
-                    <v-stepper-content step="4">
+                    <v-stepper-window-item :value="4">
                         <div v-if="importResult == 'success'">
                             <v-alert
                                 class="rounded-lg"
@@ -315,9 +328,9 @@
                             </v-alert>
                         </div>
                         
-                    </v-stepper-content>
+                    </v-stepper-window-item>
 
-                </v-stepper-items>
+                </v-stepper-window>
             </v-stepper>
         </v-card-text>
         
