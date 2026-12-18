@@ -32,7 +32,7 @@
             <div class="subheader my-4 d-flex">
                 Vocabulary
                 <v-spacer></v-spacer>
-                <v-chip id="search-result-info" color="foreground" class="pl-1"><v-icon class="mr-1" right>mdi-text-box-check</v-icon>{{ wordCount }} results</v-chip>
+                <v-chip id="search-result-info" color="foreground" variant="flat" class="pl-1"><v-icon class="mr-1" right>mdi-text-box-check</v-icon>{{ wordCount }} results</v-chip>
             </div>
 
             <!-- search filter -->

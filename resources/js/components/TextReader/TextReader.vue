@@ -228,6 +228,7 @@
 <script>
     import {formatNumber} from './../../helper.js';
     import { DefaultLocalStorageManager, defaultSettings } from './../../services/LocalStorageManagerService';
+    import ThemeService from './../../services/ThemeService';
 
     export default {
         data: function() {
@@ -241,7 +242,7 @@
                 },
                 maximumTextWidthData: ['800px', '900px', '1000px', '1200px', '1400px', '1600px', '100%'],
                 toolbarTop: 68,
-                theme: DefaultLocalStorageManager.loadSetting('theme') || 'light',
+                theme: ThemeService.getResolvedTheme(),
                 vocabularySidebarFits: true,
                 settings: {
                     ...defaultSettings,

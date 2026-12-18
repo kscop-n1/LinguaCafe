@@ -53,24 +53,26 @@ class ThemeService {
         this.setActiveTheme(vuetifyHandler, themeName === 'dark' ? 'dark' : themeName === 'eink' ? 'eink' : 'light');
     }
 
+    // Replaces the colours of a Vuetify theme and keeps the rest of the theme object.
+    // Vuetify merges its default theme variables (--v-hover-opacity, --v-border-opacity,
+    // ...) into every theme it creates, so spreading the existing theme keeps them;
+    // never set `variables` here, an empty object would leave var(--v-*-opacity) invalid.
+    buildTheme(existingTheme, themeName, colors) {
+        return {
+            ...(existingTheme || {}),
+            dark: themeName === 'dark',
+            colors: JSON.parse(JSON.stringify(colors)),
+        };
+    }
+
     setThemeColors(vuetifyHandler, themeName, colors) {
         if (vuetifyHandler?.theme?.themes?.value) {
-            vuetifyHandler.theme.themes.value[themeName] = {
-                ...(vuetifyHandler.theme.themes.value[themeName] || {}),
-                dark: themeName === 'dark',
-                colors: JSON.parse(JSON.stringify(colors)),
-                variables: {},
-            };
+            vuetifyHandler.theme.themes.value[themeName] = this.buildTheme(vuetifyHandler.theme.themes.value[themeName], themeName, colors);
             return;
         }
 
         if (vuetifyHandler?.theme?.themes) {
-            vuetifyHandler.theme.themes[themeName] = {
-                ...(vuetifyHandler.theme.themes[themeName] || {}),
-                dark: themeName === 'dark',
-                colors: JSON.parse(JSON.stringify(colors)),
-                variables: {},
-            };
+            vuetifyHandler.theme.themes[themeName] = this.buildTheme(vuetifyHandler.theme.themes[themeName], themeName, colors);
         }
     }
 
