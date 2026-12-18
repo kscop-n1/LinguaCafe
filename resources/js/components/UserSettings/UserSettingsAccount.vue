@@ -131,7 +131,9 @@
 </template>
 
 <script>
+import ChangePasswordDialog from './ChangePasswordDialog.vue';
     export default {
+    components: { ChangePasswordDialog },
         data: function() {
             return {
                 passwordChangeDialog: false,

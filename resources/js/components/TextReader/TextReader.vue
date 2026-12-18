@@ -226,11 +226,17 @@
 </template>
 
 <script>
+import TextBlockGroup from '../Text/TextBlockGroup.vue';
+import TextReaderHotkeyInformationDialog from './TextReaderHotkeyInformationDialog.vue';
+import TextReaderSettings from './TextReaderSettings.vue';
+import TextReaderGlossary from './TextReaderGlossary.vue';
+import TextReaderChapterList from './TextReaderChapterList.vue';
     import {formatNumber} from './../../helper.js';
     import { DefaultLocalStorageManager, defaultSettings } from './../../services/LocalStorageManagerService';
     import ThemeService from './../../services/ThemeService';
 
     export default {
+    components: { TextBlockGroup, TextReaderHotkeyInformationDialog, TextReaderSettings, TextReaderGlossary, TextReaderChapterList },
         data: function() {
             return {
                 hotkeyDialog: false,

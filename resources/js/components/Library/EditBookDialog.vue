@@ -115,7 +115,9 @@
 </template>
 
 <script>
+import NoBookCoverIcon from '../Icons/NoBookCoverIcon.vue';
     export default {
+    components: { NoBookCoverIcon },
         data: function() {
             return {
                 isFormValid: false,
