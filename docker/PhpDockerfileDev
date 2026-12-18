@@ -1,6 +1,6 @@
 FROM php:8.4-apache
 
-RUN curl -sL https://deb.nodesource.com/setup_20.x -o nodesource_setup.sh \
+RUN curl -sL https://deb.nodesource.com/setup_24.x -o nodesource_setup.sh \
     && chmod +x ./nodesource_setup.sh \
     && ./nodesource_setup.sh \
     && rm ./nodesource_setup.sh

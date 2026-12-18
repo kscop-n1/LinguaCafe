@@ -2,18 +2,21 @@
     "name": "laravel/laravel",
     "type": "project",
     "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "laravel/framework": "^12.0",
+        "laravel/framework": "^13.0",
         "laravel/horizon": "^5.52",
         "laravel/reverb": "^1.15",
         "laravel/sanctum": "^4.5",
-        "laravel/tinker": "^2.10",
+        "laravel/tinker": "^3.0",
         "laravel/ui": "^4.6",
         "league/csv": "^9.16.0",
-        "predis/predis": "^3.0",
+        "predis/predis": "^3.8.1",
         "pusher/pusher-php-server": "^7.2.4"
     },
     "require-dev": {
@@ -23,7 +26,7 @@
         "laravel/sail": "^1.72",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9",
-        "phpunit/phpunit": "^11.5"
+        "phpunit/phpunit": "^12.5"
     },
     "autoload": {
         "psr-4": {
@@ -72,5 +75,17 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "conflict": {
+        "symfony/clock": "8.0.*",
+        "symfony/css-selector": "8.0.*",
+        "symfony/error-handler": "8.0.*",
+        "symfony/event-dispatcher": "8.0.*",
+        "symfony/finder": "8.0.*",
+        "symfony/process": "8.0.*",
+        "symfony/string": "8.0.*",
+        "symfony/translation": "8.0.*",
+        "symfony/uid": "8.0.*",
+        "symfony/var-dumper": "8.0.*"
+    }
 }
