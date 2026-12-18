@@ -190,6 +190,7 @@ class ChapterService {
         $chapter = Chapter
             ::where('id', $chapterId)
             ->where('user_id', $userId)
+            ->where('language', $language)
             ->where('processing_status', ChapterProcessingStatusEnum::PROCESSED->value)
             ->first();
 
@@ -248,6 +249,16 @@ class ChapterService {
     }
 
     public function finishChapter($userId, $chapterId, $autoMoveWordsToKnown, $uniqueWords, $autoLevelUpWords, $leveledUpWords, $leveledUpPhrases, $language) {
+        $chapter = Chapter
+            ::where('id', $chapterId)
+            ->where('user_id', $userId)
+            ->where('language', $language)
+            ->first();
+
+        if (!$chapter) {
+            throw new \Exception('Chapter does not exist, or it belongs to a different user.');
+        }
+
         // automove words that the user sees the first time,
         // but they already know it to learned stage.
         DB::beginTransaction();
@@ -270,15 +281,6 @@ class ChapterService {
         DB::commit();
 
         // increase chapter read count
-        $chapter = Chapter
-            ::where('id', $chapterId)
-            ->where('user_id', $userId)
-            ->first();
-
-        if (!$chapter) {
-            throw new \Exception('Chapter does not exist, or it belongs to a different user.');
-        }
-
         $chapter->read_count ++;
         $chapter->save();
 
