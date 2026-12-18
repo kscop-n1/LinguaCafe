@@ -20,24 +20,33 @@
             <v-stepper id="import-stepper" v-model="stepperPage" elevation="0" class="pb-0" min-height="620px">
                 <!-- Stepper header -->
                 <v-stepper-header>
-                    <v-stepper-step :complete="stepperPage > 1" step="1" :color="stepperPage > 1 ? 'success' : 'primary'">
-                        Upload dictionary file
-                    </v-stepper-step>
-                    <v-divider/>
-                    
-                    <v-stepper-step :complete="stepperPage > 2" step="2" :color="stepperPage > 2 ? 'success' : 'primary'">
-                        Overview
-                    </v-stepper-step>
+                    <v-stepper-item
+                        :value="1"
+                        :complete="stepperPage > 1"
+                        :color="stepperPage > 1 ? 'success' : 'primary'"
+                        title="Upload dictionary file"
+                    ></v-stepper-item>
                     <v-divider/>
 
-                    <v-stepper-step :complete="stepperPage > 3" step="3" :color="stepperPage > 3 ? 'success' : 'primary'">
-                        Importing
-                    </v-stepper-step>
+                    <v-stepper-item
+                        :value="2"
+                        :complete="stepperPage > 2"
+                        :color="stepperPage > 2 ? 'success' : 'primary'"
+                        title="Overview"
+                    ></v-stepper-item>
+                    <v-divider/>
+
+                    <v-stepper-item
+                        :value="3"
+                        :complete="stepperPage > 3"
+                        :color="stepperPage > 3 ? 'success' : 'primary'"
+                        title="Importing"
+                    ></v-stepper-item>
                 </v-stepper-header>
 
-                <v-stepper-items>
+                <v-stepper-window class="no-background">
                     <!-- Upload file -->
-                    <v-stepper-content step="1">
+                    <v-stepper-window-item :value="1">
                         <v-file-input
                             v-model="dictionaryFile"
                             variant="filled"
@@ -58,10 +67,10 @@
                         >
                             The selected file is not a supported dictionary file. Please upload a file from the sources listed in the user manual.
                         </v-alert>
-                    </v-stepper-content>
+                    </v-stepper-window-item>
 
                     <!-- Import overview information -->
-                    <v-stepper-content step="2">
+                    <v-stepper-window-item :value="2">
                         Importing a large dictionary can take several minutes. 
                         <v-table class="border no-hover mx-auto mt-2" v-if="dictionary !== null">
                             <tbody>
@@ -119,10 +128,10 @@
                                 </tr>
                             </tbody>
                         </v-table>
-                    </v-stepper-content>
+                    </v-stepper-window-item>
 
                     <!-- Import step -->
-                    <v-stepper-content step="3">
+                    <v-stepper-window-item :value="3">
                         <!-- Import progress -->
                         <template v-if="importing">
                             The dictionary is being imported. This might take a while.
@@ -161,8 +170,8 @@
                                     still persist, please create a <a href="https://github.com/kscop-n1/LinguaCafe">GitHub</a> Issue.
                             </v-alert>
                         </template>
-                    </v-stepper-content>
-                </v-stepper-items>
+                    </v-stepper-window-item>
+                </v-stepper-window>
             </v-stepper>
         </v-card-text>
         <v-card-actions>

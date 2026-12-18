@@ -55,7 +55,7 @@
             selectImportFile() {
                 this.$emit('file-selected', {
                     importFile: this.ebookFile,
-                    isImportSourceValid: this.$refs.importFileForm.validate()
+                    isImportSourceValid: this.rules.ebookFileRule(this.ebookFile) === true
                 });
             }
         }

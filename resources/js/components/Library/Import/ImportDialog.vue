@@ -15,57 +15,67 @@
             <v-card-text>
                 <v-stepper id="import-stepper" v-model="stepperPage" elevation="0" class="pb-0" min-height="70vh">
                     <v-stepper-header>
-                        <v-stepper-step :complete="stepperPage > 1" step="1" :color="stepperPage > 1 ? 'success' : 'primary'">
-                            Type
-                            <small>Import type</small>
-                        </v-stepper-step>
+                        <v-stepper-item
+                            :value="1"
+                            :complete="stepperPage > 1"
+                            :color="stepperPage > 1 ? 'success' : 'primary'"
+                            title="Type"
+                            subtitle="Import type"
+                        ></v-stepper-item>
                         <v-divider/>
 
-                        <v-stepper-step :complete="stepperPage > 2" step="2" :color="stepperPage > 2 ? 'success' : 'primary'">
-                            Source
-                            <small>Import source</small>
-                        </v-stepper-step>
+                        <v-stepper-item
+                            :value="2"
+                            :complete="stepperPage > 2"
+                            :color="stepperPage > 2 ? 'success' : 'primary'"
+                            title="Source"
+                            subtitle="Import source"
+                        ></v-stepper-item>
                         <v-divider/>
 
-                        <v-stepper-step :complete="stepperPage > 3" step="3" :color="stepperPage > 3 ? 'success' : 'primary'">
-                            Book
-                            <small>Library location</small>
-                        </v-stepper-step>
-                        <v-divider/>
-                        
-                        <v-stepper-step :complete="stepperPage > 4" step="4" :color="stepperPage > 4 ? 'success' : 'primary'">
-                            Method
-                            <small>Text processing method</small>
-                        </v-stepper-step>
+                        <v-stepper-item
+                            :value="3"
+                            :complete="stepperPage > 3"
+                            :color="stepperPage > 3 ? 'success' : 'primary'"
+                            title="Book"
+                            subtitle="Library location"
+                        ></v-stepper-item>
                         <v-divider/>
 
-                        <v-stepper-step 
-                            :complete="stepperPage > 4 && importResult === 'success'" 
-                            step="5" 
+                        <v-stepper-item
+                            :value="4"
+                            :complete="stepperPage > 4"
+                            :color="stepperPage > 4 ? 'success' : 'primary'"
+                            title="Method"
+                            subtitle="Text processing method"
+                        ></v-stepper-item>
+                        <v-divider/>
+
+                        <v-stepper-item
+                            :value="5"
+                            :complete="stepperPage > 4 && importResult === 'success'"
                             :color="stepperPage > 4 && importResult !== '' ? importResult : 'primary'"
-                        >
-                            Finish
-                            <small>Complete import</small>
-                        </v-stepper-step>
-
+                            title="Finish"
+                            subtitle="Complete import"
+                        ></v-stepper-item>
                     </v-stepper-header>
 
                     <!-- Stepper items -->
-                    <v-stepper-items>
+                    <v-stepper-window class="no-background">
                         <!-- Import type selection -->
-                        <v-stepper-content step="1">
+                        <v-stepper-window-item :value="1">
                             <import-type-selection 
                                 :language="$props.language"
                                 @import-type-selected="selectImportType"
                             ></import-type-selection>
-                        </v-stepper-content>
+                        </v-stepper-window-item>
 
                         <!-- Import source selection -->
-                        <v-stepper-content :class="{
+                        <v-stepper-window-item :class="{
                             'plain-text-source': importType == 'plain-text',
                             'youtube-subtitle-source': importType == 'youtube',
                             'jellyfin-subtitle-source': importType == 'jellyfin-subtitle'
-                        }" step="2">
+                        }" :value="2">
                             <!-- Plain text -->
                             <import-plain-text-source
                                 v-if="stepperPage == 2 && importType == 'plain-text'"
@@ -110,26 +120,26 @@
                                 :language="$props.language"
                                 @text-selected="selectImportText"
                             ></import-website-source>
-                        </v-stepper-content>
+                        </v-stepper-window-item>
 
                         <!-- Library import settings -->
-                        <v-stepper-content step="3">
+                        <v-stepper-window-item :value="3">
                             <import-library-options
                                 v-if="stepperPage > 2"
                                 @input-changed="libraryInputChanged"
                             ></import-library-options>
-                        </v-stepper-content>
+                        </v-stepper-window-item>
 
                         <!-- Library import settings -->
-                        <v-stepper-content step="4">
+                        <v-stepper-window-item :value="4">
                             <import-options
                                 v-if="stepperPage > 3"
                                 :language="$props.language"
                                 :type="importType"
                                 @import-options-changed="importOptionsChanged"
                             ></import-options>
-                        </v-stepper-content>
-                        <v-stepper-content step="5">
+                        </v-stepper-window-item>
+                        <v-stepper-window-item :value="5">
                             <!-- Importing info -->
                             <v-alert border="left" type="info" color="primary" v-if="importResult === ''">
                                 Importing your selected text. Please be patient, it can take several minutes based on:
@@ -150,10 +160,10 @@
                             <v-alert border="left" type="success" color="success" v-if="importResult === 'success'">
                                 Your book and chapters have been created successfully. The chapters will be processed in the background and become available for reading as soon as it's finished.
                             </v-alert>
-                        </v-stepper-content>
+                        </v-stepper-window-item>
 
                         
-                    </v-stepper-items>
+                    </v-stepper-window>
                 </v-stepper>
 
             </v-card-text>

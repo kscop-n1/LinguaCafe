@@ -90,7 +90,7 @@
                     placeholder="Book name"
                     maxlength="128"
                     :rules="[rules.bookName]"
-                    @keyup="formChanged"
+                    @update:model-value="formChanged"
                 ></v-text-field>
             </template>
             
@@ -105,7 +105,7 @@
                     placeholder="Chapter name"
                     maxlength="120"
                     :rules="[rules.chapterName]"
-                    @keyup="formChanged"
+                    @update:model-value="formChanged"
                 ></v-text-field>
             </template>
         </v-form>
@@ -173,28 +173,32 @@
         },
         methods: {
             formChanged() {
+                // Vuetify 3 validate() returns a Promise, so validity is derived
+                // from the same rules the fields show, applied to the current values.
                 this.$nextTick(() => {
-                    var valid = true;
-                    if (!this.$refs.libraryLocationForm.validate()) {
-                        valid = false;
-                    }
-
-                    if (this.newOrExistingBook === 'new' && this.bookName === '') {
-                        valid = false;
-                    }
-
-                    if (this.newOrExistingBook === 'existing' && this.bookId === -1) {
-                        valid = false;
-                    }
-
                     this.$emit('input-changed', {
-                        isFormValid: valid,
+                        isFormValid: this.isLocationValid(),
                         newOrExistingBook: this.newOrExistingBook,
                         bookId: this.bookId,
                         bookName: this.bookName,
                         chapterName: this.chapterName
                     });
                 });
+            },
+            isLocationValid() {
+                if (this.rules.newOrExistingBook(this.newOrExistingBook) !== true) {
+                    return false;
+                }
+
+                if (this.newOrExistingBook === 'new' && this.rules.bookName(this.bookName) !== true) {
+                    return false;
+                }
+
+                if (this.newOrExistingBook === 'existing' && (this.bookId === -1 || this.rules.bookId(this.bookId) !== true)) {
+                    return false;
+                }
+
+                return this.rules.chapterName(this.chapterName) === true;
             }
         }
     }

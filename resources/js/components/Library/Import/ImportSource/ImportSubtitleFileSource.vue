@@ -78,7 +78,7 @@ import axios from 'axios';
                 this.subtitles = null;
                 this.error = false;
                 
-                if (!this.$refs.subtitleFile.validate()) {
+                if (this.rules.subtitleFileRule(this.subtitleFile) !== true) {
                     // disable continue button in import dialog
                     this.$emit('subtitle-selected', {
                         subtitles: null,

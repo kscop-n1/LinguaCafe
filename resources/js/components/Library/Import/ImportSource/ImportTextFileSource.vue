@@ -53,7 +53,7 @@
             textFileSelected() {
                 // validate
                 this.text = '';
-                if (!this.$refs.textFile.validate()) {
+                if (this.rules.textFileRule(this.textFile) !== true) {
                     // disable continue button in import dialog
                     this.$emit('text-selected', {
                         text: '',
