@@ -140,10 +140,19 @@
 </template>
 
 <script>
+import Book from './Book.vue';
+import BookListTable from './BookListLayout/BookListTable.vue';
+import BookListDetailed from './BookListLayout/BookListDetailed.vue';
+import BookListCoverOnly from './BookListLayout/BookListCoverOnly.vue';
+import EditBookDialog from './EditBookDialog.vue';
+import DeleteBookDialog from './DeleteBookDialog.vue';
+import ImportDialog from './Import/ImportDialog.vue';
+import ErrorDialog from '../Dialogs/ErrorDialog.vue';
     import {formatNumber} from './../../helper.js';
     import { DefaultLocalStorageManager } from './../../services/LocalStorageManagerService';
     import ThemeService from './../../services/ThemeService';
     export default {
+    components: { Book, BookListTable, BookListDetailed, BookListCoverOnly, EditBookDialog, DeleteBookDialog, ImportDialog, ErrorDialog },
         data: function() {
             return {
                 layout: DefaultLocalStorageManager.loadSetting('library-layout') || 'table',

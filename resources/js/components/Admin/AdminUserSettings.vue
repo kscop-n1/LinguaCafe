@@ -71,8 +71,10 @@
 </template>
 
 <script>
+import AdminEditUserDialog from './AdminEditUserDialog.vue';
     import {formatNumber} from './../../helper.js';
     export default {
+    components: { AdminEditUserDialog },
         data: function() {
             return {
                 loading: false,

@@ -364,6 +364,79 @@ class VueMigrationStaticTest extends TestCase
         $this->assertStringNotContainsString('.navigation-bottom-title', $styles);
     }
 
+    public function test_apache_vhost_adds_json_compression_without_replacing_the_stock_type_list(): void
+    {
+        $vhost = file_get_contents(base_path('docker/vhost.conf'));
+        $active = array_values(array_filter(
+            array_map('trim', explode("\n", $vhost)),
+            fn (string $line) => $line !== '' && !str_starts_with($line, '#')
+        ));
+
+        $this->assertSame(
+            [
+                '<IfModule mod_filter.c>',
+                '<IfModule mod_deflate.c>',
+                'FilterDeclare JSONGZIP',
+                'FilterProvider JSONGZIP DEFLATE "%{CONTENT_TYPE} =~ m#^application/json(;|$)#"',
+                'FilterChain JSONGZIP',
+                '</IfModule>',
+                '</IfModule>',
+            ],
+            array_slice($active, array_search('<IfModule mod_filter.c>', $active, true), 7),
+            'JSON compression must be declared exactly once, inside mod_filter and mod_deflate guards.'
+        );
+        $this->assertSame(1, substr_count($vhost, 'FilterProvider JSONGZIP DEFLATE'));
+
+        // A virtual host level AddOutputFilterByType DEFLATE replaces the type list from
+        // mods-enabled/deflate.conf, which would stop compressing HTML, CSS and JavaScript.
+        foreach ($active as $line) {
+            $this->assertStringStartsNotWith('AddOutputFilterByType', $line);
+        }
+
+        $filterPosition = strpos($vhost, '<IfModule mod_filter.c>');
+        $this->assertGreaterThan(strpos($vhost, '<VirtualHost'), $filterPosition);
+        $this->assertLessThan(strpos($vhost, '</VirtualHost>'), $filterPosition);
+    }
+
+    public function test_routes_load_lazily_and_only_shell_components_are_registered_globally(): void
+    {
+        $app = file_get_contents(base_path('resources/js/app.js'));
+
+        preg_match_all("/\{\s*path:\s*'[^']*',\s*component:\s*(\w+)\s*\}/", $app, $routes);
+        $this->assertSame(
+            substr_count($app, '{ path:'),
+            count($routes[1]),
+            'Every route entry must use a plain identifier as its component.'
+        );
+        $this->assertCount(15, $routes[1]);
+
+        foreach (array_unique($routes[1]) as $component) {
+            $this->assertSame(
+                1,
+                preg_match(
+                    '/^const ' . $component . " = \(\) => import\('\.\/components\/[^']+\.vue'\);$/m",
+                    $app
+                ),
+                $component . ' must be a lazy route component.'
+            );
+            $this->assertSame(
+                0,
+                preg_match('/^import ' . $component . ' from /m', $app),
+                $component . ' must not be imported eagerly.'
+            );
+        }
+
+        preg_match_all("/app\.component\('([^']+)'/", $app, $globals);
+        $this->assertSame(
+            ['language-selection-dialog', 'layout', 'logout-dialog', 'start-review-dialog', 'theme-selection-dialog'],
+            collect($globals[1])->sort()->values()->all()
+        );
+        $this->assertSame(5, substr_count($app, 'app.component('));
+
+        $this->assertSame(1, substr_count($app, "import { installChunkLoadRecovery } from './chunkLoadRecovery';"));
+        $this->assertSame(1, substr_count($app, "\ninstallChunkLoadRecovery(router);\n"));
+    }
+
     public function test_vocabulary_import_manual_link_targets_existing_markdown_section(): void
     {
         $dialog = file_get_contents(base_path("resources/js/components/Vocabulary/VocabularyImportDialog.vue"));

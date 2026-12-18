@@ -177,10 +177,16 @@
 </template>
 
 <script>
+import VocabularyBox from './VocabularyBox.vue';
+import VocabularyBottomSheet from './VocabularyBottomSheet.vue';
+import VocabularyHoverBox from './VocabularyHoverBox.vue';
+import VocabularySideBox from './VocabularySideBox.vue';
+import DeletePhraseDialog from './DeletePhraseDialog.vue';
     import TextToSpeechService from './../../services/TextToSpeechService';
     import { mapState } from 'vuex';
     
     export default {
+    components: { VocabularyBox, VocabularyBottomSheet, VocabularyHoverBox, VocabularySideBox, DeletePhraseDialog },
         data: function() {
             return {
                 // dialogs

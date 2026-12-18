@@ -117,7 +117,14 @@
 </template>
 
 <script>
+import AdminExternalDictionaryImport from './AdminExternalDictionaryImport.vue';
+import AdminSupportedDictionaryImport from './AdminSupportedDictionaryImport.vue';
+import AdminDeeplDictionaryCreation from './AdminDeeplDictionaryCreation.vue';
+import AdminMyMemoryDictionaryCreation from './AdminMyMemoryDictionaryCreation.vue';
+import AdminCustomApiDictionaryCreation from './AdminCustomApiDictionaryCreation.vue';
+import AdminLibreTranslateDictionaryCreation from './AdminLibreTranslateDictionaryCreation.vue';
 export default {
+    components: { AdminExternalDictionaryImport, AdminSupportedDictionaryImport, AdminDeeplDictionaryCreation, AdminMyMemoryDictionaryCreation, AdminCustomApiDictionaryCreation, AdminLibreTranslateDictionaryCreation },
     props: {
         modelValue: Boolean,
         language: String,

@@ -19,7 +19,9 @@
 </template>
 
 <script>
+import JellyfinSubtitleList from './JellyfinSubtitleList.vue';
     export default {
+    components: { JellyfinSubtitleList },
         data: function() {
             return {
                 text: '',

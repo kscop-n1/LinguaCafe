@@ -131,9 +131,11 @@
 </template>
 
 <script>
+import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
     import defaultThemes from '../../../themes';
     import ThemeService from '../../../services/ThemeService';
     export default {
+    components: { UserSettingsTextStyling },
         data: function() {
             return {
                 isFormValid: false,

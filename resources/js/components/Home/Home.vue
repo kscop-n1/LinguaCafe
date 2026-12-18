@@ -96,10 +96,15 @@
 
 
 <script>
+import Calendar from './Calendar.vue';
+import Goals from './Goals.vue';
+import Statistics from './Statistics.vue';
+import ChangePasswordDialog from '../UserSettings/ChangePasswordDialog.vue';
     import {formatNumber} from './../../helper.js';
     import moment from 'moment';
     import ThemeService from './../../services/ThemeService';
     export default {
+    components: { Calendar, Goals, Statistics, ChangePasswordDialog },
         data: function() {
             return {
                 theme: ThemeService.getResolvedTheme(),

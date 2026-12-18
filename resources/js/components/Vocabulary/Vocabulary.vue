@@ -288,7 +288,11 @@
 </template>
 
 <script>
+import VocabularyEditDialog from './VocabularyEditDialog.vue';
+import VocabularyExportDialog from './VocabularyExportDialog.vue';
+import VocabularyImportDialog from './VocabularyImportDialog.vue';
     export default {
+    components: { VocabularyEditDialog, VocabularyExportDialog, VocabularyImportDialog },
         data: function() {
             return {
                 loading: false,

@@ -82,7 +82,10 @@
 </template>
 
 <script>
+import AdminEditFontTypeDialog from './AdminEditFontTypeDialog.vue';
+import AdminDeleteFontTypeDialog from './AdminDeleteFontTypeDialog.vue';
     export default {
+    components: { AdminEditFontTypeDialog, AdminDeleteFontTypeDialog },
         data: function() {
             return {
                 editFontTypeDialog: {

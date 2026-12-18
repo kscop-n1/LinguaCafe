@@ -81,8 +81,10 @@
 </template>
 
 <script>
+import NoBookCoverIcon from '../../Icons/NoBookCoverIcon.vue';
     import {formatNumber} from './../../../helper.js';
     export default {
+    components: { NoBookCoverIcon },
         data: function() {
             return {
             }

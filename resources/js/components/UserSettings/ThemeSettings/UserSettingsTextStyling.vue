@@ -507,9 +507,12 @@
     however there are other settings here like borders and paddings.
 -->
 <script>
+import UserSettingsTextStylingSample from './UserSettingsTextStylingSample.vue';
+import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
     import defaultTextThemes from '../../../textThemes';
     import TextStylingService from '../../../services/TextStylingService';
     export default {
+    components: { UserSettingsTextStylingSample, ResetTextStylingDialog },
         data: function() {
             return {
                 loading: false,
