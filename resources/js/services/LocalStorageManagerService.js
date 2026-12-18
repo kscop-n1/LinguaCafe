@@ -58,9 +58,6 @@ export const defaultSettings = {
      // Review Settings
      reviewSentenceMode: 'plain-text',
 
-     // Theme Settings
-     theme: 'light',
-
      // Library Layout
      libraryLayout: 'table',
 
@@ -168,8 +165,15 @@ export class LocalStorageManagerService {
       localStorage.clear();
     }
 
+    // Writes a whole settings object. The theme is owned by ThemeService and the
+    // theme selection dialogs: a settings object must never write it, or a stale
+    // default ('light') would overwrite the user's real theme.
     saveSettings(settings = defaultSettings) {
         for (const key in settings) {
+            if (key === 'theme') {
+                continue;
+            }
+
             this.saveSetting(key, settings[key]);
         }
     }

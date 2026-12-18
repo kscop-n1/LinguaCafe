@@ -340,13 +340,16 @@
     import {formatNumber} from './../../helper.js';
     import defaultThemes from './../../themes';
     import { DefaultLocalStorageManager } from './../../services/LocalStorageManagerService';
+    import ThemeService from './../../services/ThemeService';
 
     export default {
         data: function() {
+            const theme = ThemeService.getResolvedTheme();
+
             return {
                 textToSpeechService: null,
                 textToSpeechAvailable: false,
-                theme: DefaultLocalStorageManager.loadSetting('theme') || 'light',
+                theme: theme,
                 hotkeyDialog: false,
                 textBlockKey: 0,
                 exampleSentence: [
@@ -361,7 +364,7 @@
                 revealed: false,
                 backToDeckAnimation: false,
                 intoTheCorrectDeckAnimation: false,
-                backgroundColor: (defaultThemes[DefaultLocalStorageManager.loadSetting('theme') || 'light'] || defaultThemes.light).foreground,
+                backgroundColor: (defaultThemes[theme] || defaultThemes.light).foreground,
                 newCardAnimation: false,
                 settingsDialog: false,
                 settings: {
@@ -373,7 +376,7 @@
                     vocabularyHoverBoxPreferredPosition: DefaultLocalStorageManager.loadSetting('vocabularyHoverBoxPreferredPosition') || 'bottom',
                     vocabularyBottomSheet: DefaultLocalStorageManager.loadSetting('vocabularyBottomSheet') ?? true,
                 },
-                transitionDuration: DefaultLocalStorageManager.loadSetting('theme') === 'eink' ? 0 : 400,
+                transitionDuration: theme === 'eink' ? 0 : 400,
                 fullscreen: false,
                 currentReviewIndex: -1,
                 reviews: [],

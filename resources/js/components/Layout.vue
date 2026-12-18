@@ -124,7 +124,7 @@
         data: function() {
             return {
                 selectedLanguage: this.$props._selectedLanguage,
-                theme: ThemeService.isAuto() ? ThemeService.getResolvedTheme() : (ThemeService.getStoredTheme() || 'light'),
+                theme: ThemeService.getResolvedTheme(),
                 logoutDialog: false,
                 themeSelectionDialog: false,
                 languageSelectionDialog: false,
@@ -317,8 +317,7 @@
                 }
 
                 // otherwise use saved theme
-                const savedTheme = ThemeService.isAuto() ? ThemeService.getResolvedTheme() : ThemeService.getStoredTheme();
-                this.theme = savedTheme ? savedTheme : 'light';
+                this.theme = ThemeService.getResolvedTheme();
             },
             getSystemTheme() {
                 return window.matchMedia("(prefers-color-scheme: dark)").matches ? 'dark' : 'light';
@@ -358,8 +357,7 @@
 
             },
             updateTheme() {
-                const savedTheme = ThemeService.isAuto() ? ThemeService.getResolvedTheme() : ThemeService.getStoredTheme();
-                this.theme = savedTheme ? savedTheme : 'light';
+                this.theme = ThemeService.getResolvedTheme();
             },
             openLogoutDialog() {
                 this.logoutDialog = true;

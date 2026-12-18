@@ -142,11 +142,12 @@
 <script>
     import {formatNumber} from './../../helper.js';
     import { DefaultLocalStorageManager } from './../../services/LocalStorageManagerService';
+    import ThemeService from './../../services/ThemeService';
     export default {
         data: function() {
             return {
                 layout: DefaultLocalStorageManager.loadSetting('library-layout') || 'table',
-                theme: DefaultLocalStorageManager.loadSetting('theme') || 'light',
+                theme: ThemeService.getResolvedTheme(),
                 books: [],
                 openedBook: -1,
                 errorDialog: {

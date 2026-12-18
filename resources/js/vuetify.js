@@ -17,9 +17,9 @@ export default createVuetify({
     theme: {
         defaultTheme: 'light',
         themes: {
-            light: { dark: false, colors: defaultThemes.light, variables: {} },
-            dark: { dark: true, colors: defaultThemes.dark, variables: {} },
-            eink: { dark: false, colors: defaultThemes.eink, variables: {} },
+            light: { dark: false, colors: defaultThemes.light },
+            dark: { dark: true, colors: defaultThemes.dark },
+            eink: { dark: false, colors: defaultThemes.eink },
         },
     },
 });
