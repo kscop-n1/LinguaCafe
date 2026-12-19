@@ -247,9 +247,10 @@
 
 // Footer links are touch targets: keep each one at least 24px tall (WCAG 2.2 target size).
 #about .footer-link-box a {
-    display: inline-flex;
-    align-items: center;
+    // Not a flex container: a flex item icon would be decorated by the link underline.
+    display: inline-block;
     min-height: 24px;
+    line-height: 24px;
 }
 
 @media (max-width: 700px) {
