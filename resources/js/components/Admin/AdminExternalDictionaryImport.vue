@@ -163,7 +163,7 @@
                             class="rounded-lg"
                             color="primary"
                             type="info"
-                            border="left"
+                            border="start"
                         >
                             You can import a custom dictionary from a .csv file. It has to have 2 columns, the first containing a word
                             and the second containing the translations. You can provide multiple translations for a single word by 
@@ -202,7 +202,7 @@
                             variant="filled"
                             density="compact"
                             rounded
-                            placeholder="Select a file"
+                            label="Select a file"
                             accept=".csv"
                             prepend-icon="mdi-file-delimited"
                             @update:model-value="fileInputChange"
@@ -212,7 +212,7 @@
                             class="rounded-lg"
                             color="error"
                             type="error"
-                            border="left"
+                            border="start"
                         >
                             There has been an error reading the file. Please make sure it follows the correct format and try again.
                         </v-alert>
@@ -221,7 +221,7 @@
                             class="rounded-lg"
                             color="success"
                             type="success"
-                            border="left"
+                            border="start"
                         >
                             The file has been tested without any errors. It contains {{ fileRecordCount }} records.
                         </v-alert>
@@ -311,7 +311,7 @@
                                 class="rounded-lg"
                                 color="success"
                                 type="success"
-                                border="left"
+                                border="start"
                             >
                                 Dictionary has been successfully imported.
                             </v-alert>
@@ -322,7 +322,7 @@
                                 class="rounded-lg"
                                 color="error"
                                 type="error"
-                                border="left"
+                                border="start"
                             >
                                 An error has occurred while importing the dictionary.
                             </v-alert>
@@ -342,7 +342,7 @@
             <v-btn
                 v-if="(stepperPage > 1 && stepperPage < 4) || (stepperPage == 4 && importResult !== 'success')"
                 rounded 
-                text 
+                variant="text" 
                 @click="stepperPage --;"
             >
                 Back

@@ -43,7 +43,7 @@
             <!-- Url error -->
             <v-alert
                 v-if="!loading && subtitles === null"
-                border="left"
+                border="start"
                 type="error"
             >
                 Could not retreive a list of subtitles. Please make sure that the url provided is correct, and your internet connection is stable.
@@ -73,7 +73,7 @@
         <v-alert
             v-if="error"
             class="mt-4"
-            border="left"
+            border="start"
             type="error"
         >
             An error has occurred while retrieving youtube subtitles.

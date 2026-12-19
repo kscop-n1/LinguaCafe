@@ -31,7 +31,7 @@
         <ul class="mb-0 pl-0">
             <!-- User translations -->
             <li v-for="(translation, translationIndex) in userTranslationList" :key="'user-' + translationIndex">
-                <v-icon small>mdi-account-edit</v-icon> {{ translation }}
+                <v-icon size="small">mdi-account-edit</v-icon> {{ translation }}
             </li>
 
             <!-- Dictionary translations loading -->
@@ -44,14 +44,14 @@
             <!-- Dictionary translations -->
             <template v-if="!['loading', 'dictionary-search-disabled'].includes(dictionaryTranslation) && dictionaryTranslationList.length">
                 <li v-for="(translation, translationIndex) in dictionaryTranslationList" :key="'dictionary-' + translationIndex">
-                    <v-icon small>mdi-list-box</v-icon> {{ translation }}
+                    <v-icon size="small">mdi-list-box</v-icon> {{ translation }}
                 </li>
             </template>
     
             <!-- Api translations -->
             <template v-if="apiTranslations.length && apiTranslations[0] !== 'loading' && apiTranslations[0] !== 'error'">
                 <li key="api-translation" v-for="(translation, index) in apiTranslations" :key="'api-' + index">
-                    <v-icon small>mdi-translate</v-icon> {{ translation }}
+                    <v-icon size="small">mdi-translate</v-icon> {{ translation }}
                 </li>
             </template>
 

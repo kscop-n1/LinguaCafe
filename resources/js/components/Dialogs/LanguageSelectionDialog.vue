@@ -15,7 +15,7 @@
                     density="compact"
                     class="rounded-lg mt-2"
                     color="primary"
-                    border="left"
+                    border="start"
                 >
                     <v-row align="center">
                         <v-col class="grow">

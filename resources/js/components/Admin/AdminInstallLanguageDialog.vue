@@ -24,7 +24,7 @@
                     class="rounded-lg"
                     color="success"
                     type="success"
-                    border="left"
+                    border="start"
                 >
                     {{ $props.language }} has been successfully installed.
                     <div class="w-full d-flex">
@@ -48,7 +48,7 @@
                     class="rounded-lg mt-4"
                     color="error"
                     type="error"
-                    border="left"
+                    border="start"
                 >
                     An error has occurred while installing the language.
                 </v-alert>

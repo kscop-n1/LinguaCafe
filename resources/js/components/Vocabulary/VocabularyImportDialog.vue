@@ -22,8 +22,8 @@
             <v-card-text>
                 <template v-if="importResult === null || importResult.error">
                     <!-- Import information -->
-                    <v-alert border="left" type="info" color="primary" v-if="!loading">
-                        Please read the <a href="/user-manual/Setup#Importing%20Vocabulary%20into%20LinguaCafe"><v-icon small class="mr-0.5">mdi-file</v-icon>user manual</a> before importing.
+                    <v-alert border="start" type="info" color="primary" v-if="!loading">
+                        Please read the <a href="/user-manual/Setup#Importing%20Vocabulary%20into%20LinguaCafe"><v-icon size="small" class="mr-0.5">mdi-file</v-icon>user manual</a> before importing.
                     </v-alert>
 
                     <!-- Csv file -->
@@ -37,7 +37,7 @@
                         hint="Accepted format: .csv"
                         ref="importFile"
                         accept=".csv"
-                        placeholder="Import file"
+                        label="Import file"
                         prepend-icon="mdi-file-delimited"
                         class="mb-4"
                         :disabled="loading"
@@ -76,13 +76,13 @@
                     ></v-switch>
 
                     <!-- Import information -->
-                    <v-alert class="mt-4" border="left" type="error" color="error" v-if="!loading && importResult !== null && importResult.error">
+                    <v-alert class="mt-4" border="start" type="error" color="error" v-if="!loading && importResult !== null && importResult.error">
                         An error has occured while importing. Please make sure that your file is in the correct format.
                     </v-alert>
                 </template>
 
                 <!-- Importing message -->
-                <v-alert class="mt-4" border="left" type="info" color="primary" v-if="loading">
+                <v-alert class="mt-4" border="start" type="info" color="primary" v-if="loading">
                     Importing your selected file. This might take take a while...
                 </v-alert>
 

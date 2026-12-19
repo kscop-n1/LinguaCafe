@@ -24,7 +24,7 @@
                     <v-card-title class="book-title pa-3">
                         <div class="book-title-text default-font">{{ book.name }}</div>
                         <v-spacer></v-spacer>
-                        <v-menu content-class="book-menu" rounded location="bottom end" :offset="[0, -5]">
+                        <v-menu content-class="book-menu" location="bottom end" :offset="[0, -5]">
                             <template v-slot:activator="{ props }">
                                 <v-btn icon class="compact-action-button" v-bind="props"><v-icon>mdi-dots-horizontal</v-icon></v-btn>
                             </template>

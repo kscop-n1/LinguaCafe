@@ -27,7 +27,7 @@
                 <v-btn 
                     v-for="(language, languageIndex) in languages" 
                     :key="`theme-${languageIndex}`"
-                    small 
+                    size="small" 
                     class="px-2" 
                 >
                     {{ language }}

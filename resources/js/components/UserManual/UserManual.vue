@@ -5,9 +5,8 @@
             <v-card variant="outlined" class="rounded-lg ma-4 pa-2 pl-0">
                 <v-treeview
                     v-if="pages"
-                    shaped
+                    rounded="shaped"
                     density="compact"
-                    hoverable
                     activatable
                     open-on-click
                     open-all

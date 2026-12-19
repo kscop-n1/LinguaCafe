@@ -33,7 +33,7 @@
                         rounded
                         clearable
                         accept=".otf,.ttf,.woff,.woff2"
-                        placeholder="Font file"
+                        label="Font file"
                         prepend-icon="mdi-file"
                         :disabled="saving"
                         :rules="[rules.fontFileRule]"
@@ -75,7 +75,7 @@
                     class="rounded-lg mb-2 w-100"
                     color="success"
                     type="success"
-                    border="left"
+                    border="start"
                 >
                     Font type has been {{ $props.id === -1 ? 'uploaded' : 'saved'  }} successfully.
                 </v-alert>
@@ -89,7 +89,7 @@
                     class="rounded-lg mb-2 w-100"
                     color="error"
                     type="error"
-                    border="left"
+                    border="start"
                 >
                     An error has occured while {{ $props.id === -1 ? 'uploading' : 'saving'  }} the font type.
                 </v-alert>

@@ -53,7 +53,7 @@
                                 v-if="item.id != currentChapterId && item.processing_status === 'processed'"
                                 variant="flat"
                                 rounded
-                                small
+                                size="small"
                                 color="primary"
                                 width="80px"
                                 :to="'/chapters/read/' + item.id"

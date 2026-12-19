@@ -142,7 +142,7 @@
                 class="rounded-lg mt-2"
                 color="success"
                 type="success"
-                border="left"
+                border="start"
             >
                 Custom API dictionary has been created successfully.
             </v-alert>
@@ -153,7 +153,7 @@
                 class="rounded-lg mt-2"
                 color="error"
                 type="error"
-                border="left"
+                border="start"
             >
                 An error has occurred while creating the custom API dictionary.
             </v-alert>

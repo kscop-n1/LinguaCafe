@@ -52,9 +52,6 @@
                 </template>
                 <v-date-picker
                     v-model="pickerDate"
-                    scrollable
-                    type="month"
-                    :show-current="false"
                     color="primary"
                     header-color="primary"
                     @update:model-value="datePickerChanged"
@@ -75,7 +72,6 @@
                 location-strategy="connected"
                 location="bottom start"
                 :offset="8"
-                :close-on-click="false"
                 :close-on-content-click="false"
             >
                 <!-- Calendar popup date and reviews due-->

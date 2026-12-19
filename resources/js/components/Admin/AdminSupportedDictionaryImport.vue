@@ -53,7 +53,7 @@
                             density="compact"
                             rounded
                             clearable
-                            placeholder="Dictionary file"
+                            label="Dictionary file"
                             prepend-icon="mdi-file"
                             @update:model-value="testDictionaryFile"
                         ></v-file-input>
@@ -63,7 +63,7 @@
                             class="mt-2"
                             type="error"
                             color="error"
-                            border="left"
+                            border="start"
                         >
                             The selected file is not a supported dictionary file. Please upload a file from the sources listed in the user manual.
                         </v-alert>
@@ -153,7 +153,7 @@
                                 class="rounded-lg mt-2"
                                 color="success"
                                 type="success"
-                                border="left"
+                                border="start"
                             >
                                 The import process has finished successfully. {{ dictionary.name }} has been imported.
                             </v-alert>
@@ -164,7 +164,7 @@
                                 class="rounded-lg mt-2"
                                 color="error"
                                 type="error"
-                                border="left"
+                                border="start"
                             >
                                     The import process has failed. Please make sure your dictionary files are the correct ones. If the problem 
                                     still persist, please create a <a href="https://github.com/kscop-n1/LinguaCafe">GitHub</a> Issue.

@@ -45,7 +45,8 @@
                             <v-col class="settings-row__control">
                                 <v-slider
                                     v-model="settings.lineSpacing"
-                                    :tick-labels="['Small', '', '', '', '', '', '', '', '', '', 'Large']"
+                                    :ticks="{ 0: 'Small', 10: 'Large' }"
+                                    show-ticks="always"
                                     :tick-size="0"
                                     :max="10"
                                     thumb-label="always"
@@ -65,7 +66,8 @@
                             <v-col class="settings-row__control">
                                 <v-slider
                                     v-model="settings.maximumTextWidth"
-                                    :tick-labels="['Small', '', '', '', '', '', 'Full']"
+                                    :ticks="{ 0: 'Small', 6: 'Full' }"
+                                    show-ticks="always"
                                     :tick-size="0"
                                     :max="6"
                                     thumb-label="always"
@@ -86,7 +88,8 @@
                             <v-col class="settings-row__control">
                                 <v-slider
                                     v-model="settings.fontSize"
-                                    :tick-labels="['Small', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Large']"
+                                    :ticks="{ 12: 'Small', 30: 'Large' }"
+                                    show-ticks="always"
                                     :tick-size="0"
                                     :min="12"
                                     :max="30"
@@ -257,7 +260,8 @@
                             <v-col class="settings-row__control">
                                 <v-slider
                                     v-model="settings.spaceBetweenSubtitles"
-                                    :tick-labels="['Small', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Large']"
+                                    :ticks="{ 0: 'Small', 40: 'Large' }"
+                                    show-ticks="always"
                                     :tick-size="0"
                                     :min="0"
                                     :max="40"
@@ -300,7 +304,8 @@
                             <v-col cols="12" md="8" class="settings-row__control">
                                 <v-slider
                                     v-model="settings.textToSpeechSpeed"
-                                    :tick-labels="['0.3', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '2']"
+                                    :ticks="{ 0.3: '0.3', 2: '2' }"
+                                    show-ticks="always"
                                     :tick-size="0"
                                     :max="2"
                                     :min="0.3"
@@ -434,7 +439,8 @@
                             <v-col class="settings-row__control">
                                 <v-slider
                                     v-model="settings.vocabularyHoverBoxDelay"
-                                    :tick-labels="['200ms', '', '', '', '', '', '', '', '1000ms']"
+                                    :ticks="{ 200: '200ms', 1000: '1000ms' }"
+                                    show-ticks="always"
                                     :tick-size="0"
                                     :min="200"
                                     :max="1000"
