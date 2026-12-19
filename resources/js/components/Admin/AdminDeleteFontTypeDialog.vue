@@ -22,7 +22,7 @@
                     class="rounded-lg mt-2 w-100"
                     color="error"
                     type="error"
-                    border="left"
+                    border="start"
                 >
                     An error has occured while deleting the font type.
                 </v-alert>

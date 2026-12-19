@@ -38,13 +38,13 @@
                 It shows 3 types of translations:
                 <ul>
                     <li>
-                        <v-icon small class="mr-1">mdi-account-edit</v-icon> Translations you added manually.
+                        <v-icon size="small" class="mr-1">mdi-account-edit</v-icon> Translations you added manually.
                     </li>
                     <li>
-                        <v-icon small class="mr-1">mdi-list-box</v-icon> Exact matches from every enabled imported dictionary.
+                        <v-icon size="small" class="mr-1">mdi-list-box</v-icon> Exact matches from every enabled imported dictionary.
                     </li>
                     <li>
-                        <v-icon small class="mr-1">mdi-translate</v-icon> DeepL translation.
+                        <v-icon size="small" class="mr-1">mdi-translate</v-icon> DeepL translation.
                     </li>
                 </ul>
             </div>

@@ -141,7 +141,7 @@
                         </v-stepper-window-item>
                         <v-stepper-window-item :value="5">
                             <!-- Importing info -->
-                            <v-alert border="left" type="info" color="primary" v-if="importResult === ''">
+                            <v-alert border="start" type="info" color="primary" v-if="importResult === ''">
                                 Importing your selected text. Please be patient, it can take several minutes based on:
                                 <ul>
                                     <li>How long is the text you are importing.</li>
@@ -152,12 +152,12 @@
                             </v-alert>
 
                             <!-- Error message -->
-                            <v-alert border="left" type="error" color="error" v-if="importResult === 'error'">
+                            <v-alert border="start" type="error" color="error" v-if="importResult === 'error'">
                                 An error has occurred while importing your text.
                             </v-alert>
 
                             <!-- Success message -->
-                            <v-alert border="left" type="success" color="success" v-if="importResult === 'success'">
+                            <v-alert border="start" type="success" color="success" v-if="importResult === 'success'">
                                 Your book and chapters have been created successfully. The chapters will be processed in the background and become available for reading as soon as it's finished.
                             </v-alert>
                         </v-stepper-window-item>
@@ -178,7 +178,7 @@
                 <v-btn 
                     v-if="stepperPage > 1 && importResult !== 'success'"
                     rounded 
-                    text 
+                    variant="text" 
                     :disabled="stepperPage == 5 && importResult === ''"
                     @click="stepBack"
                 >Back</v-btn>

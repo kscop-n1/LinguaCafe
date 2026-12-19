@@ -8,14 +8,14 @@
 
             <template v-if="!passwordChanged">
                 <div class="subheader subheader-margin-top d-flex">
-                    <v-icon large color="error" class="mr-2">mdi-alert</v-icon>Password change
+                    <v-icon size="36" color="error" class="mr-2">mdi-alert</v-icon>Password change
                 </div>
 
                 <v-alert
                     id="password-change-alert"
                     class="rounded-lg mt-2"
                     color="foreground"
-                    border="left"
+                    border="start"
                 >
                     Your account and password was created by an admin. Please change your password before continuing your language learning journey.
 

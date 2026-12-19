@@ -21,7 +21,7 @@
                     class="rounded-lg mt-4 mb-0"
                     color="success"
                     type="success"
-                    border="left"
+                    border="start"
                 >
                     A backup of your database has been successfully created. Your backup can be found inside the "/storage/backup/{{ backupCreationRequest.fileName }}" directory.
                 </v-alert>
@@ -32,7 +32,7 @@
                     class="rounded-lg mt-4 mb-0"
                     color="error"
                     type="error"
-                    border="left"
+                    border="start"
                 >
                     An error has occurred while exporting your database.
                 </v-alert>

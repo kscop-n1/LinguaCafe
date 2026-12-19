@@ -36,11 +36,11 @@
                 actively using it, and make sure it is up to you expectaions. If you have a bug report, feature request, or suggestion, 
                 you can reach me on 
                     <a href="https://discord.com/invite/wZYZYrdaeP">
-                        <v-icon small>mdi-message-text</v-icon>
+                        <v-icon size="small">mdi-message-text</v-icon>
                         Discord
                     </a> or 
                     <a href="https://github.com/kscop-n1/linguacafe">
-                        <v-icon small>mdi-github</v-icon>
+                        <v-icon size="small">mdi-github</v-icon>
                         GitHub
                     </a>.
             </div>

@@ -32,7 +32,7 @@
             <div class="subheader my-4 d-flex">
                 Vocabulary
                 <v-spacer></v-spacer>
-                <v-chip id="search-result-info" color="foreground" variant="flat" class="pl-1"><v-icon class="mr-1" right>mdi-text-box-check</v-icon>{{ wordCount }} results</v-chip>
+                <v-chip id="search-result-info" color="foreground" variant="flat" class="pl-1"><v-icon class="mr-1">mdi-text-box-check</v-icon>{{ wordCount }} results</v-chip>
             </div>
 
             <!-- search filter -->
@@ -169,8 +169,8 @@
 
                     <!-- Show filters -->
                     <v-btn class="filter-menu show-filters px-3" rounded variant="flat" @click="filtersHidden = !filtersHidden">
-                        <template v-if="filtersHidden"><v-icon small class="mr-1">mdi-eye</v-icon>Show filters</template>
-                        <template v-else><v-icon small class="mr-1">mdi-eye-off</v-icon>Hide filters</template>
+                        <template v-if="filtersHidden"><v-icon size="small" class="mr-1">mdi-eye</v-icon>Show filters</template>
+                        <template v-else><v-icon size="small" class="mr-1">mdi-eye-off</v-icon>Hide filters</template>
                     </v-btn>
                     
                     <!-- search result info -->
@@ -180,7 +180,7 @@
                     <v-menu location="bottom" :offset="8">
                         <template v-slot:activator="{ props }">
                             <v-btn class="filter-menu export pl-3 pr-2" color="foreground" rounded variant="flat" v-bind="props">
-                                <v-icon small class="mr-1">mdi-file-download</v-icon>Data
+                                <v-icon size="small" class="mr-1">mdi-file-download</v-icon>Data
                                 <v-icon v-if="props?.['aria-expanded'] === 'true' ">mdi-chevron-up</v-icon>
                                 <v-icon v-if="props?.['aria-expanded'] !== 'true'">mdi-chevron-down</v-icon>
                             </v-btn>

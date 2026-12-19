@@ -42,7 +42,7 @@
                         density="compact"
                         rounded
                         no-resize
-                        height="300px"
+                        rows="12"
                         maxlength="15000"
                         counter="15000"
                         :disabled="type !== 'text' || loading"
@@ -51,7 +51,7 @@
                     <!-- Save result alerts -->
                     <v-alert
                         class="my-3" 
-                        border="left"
+                        border="start"
                         type="error"
                         v-if="saveResult == 'error'"
                     >
@@ -60,7 +60,7 @@
 
                     <v-alert
                         class="my-3" 
-                        border="left"
+                        border="start"
                         type="success"
                         v-if="saveResult == 'success'"
                     >
@@ -71,7 +71,7 @@
                     <v-alert
                         v-if="type !== 'text'"
                         class="my-3" 
-                        border="left"
+                        border="start"
                         type="error"
                     >
                         You cannot edit subtitles yet, it will be implemented in a future update.

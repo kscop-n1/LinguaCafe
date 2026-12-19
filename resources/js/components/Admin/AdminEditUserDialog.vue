@@ -101,7 +101,7 @@
                         class="rounded-lg mt-4 mb-0"
                         color="error"
                         type="error"
-                        border="left"
+                        border="start"
                     >
                         This is your current user, and this action will remove your own admin rights.
                     </v-alert>
@@ -111,7 +111,7 @@
                         class="rounded-lg mt-4 mb-0"
                         color="error"
                         type="error"
-                        border="left"
+                        border="start"
                     >
                         <div v-html="errorMessage"></div>
                     </v-alert>

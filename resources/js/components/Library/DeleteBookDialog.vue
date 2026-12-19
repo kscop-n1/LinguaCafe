@@ -8,7 +8,7 @@
                 height="8"
             ></v-progress-linear>
             <v-card-title>
-                <v-icon large class="mr-2" color="error">mdi-alert-circle</v-icon>
+                <v-icon size="36" class="mr-2" color="error">mdi-alert-circle</v-icon>
                 <span class="text-h5">Delete book</span>
                 <v-spacer></v-spacer>
                 <v-btn icon class="compact-action-button" @click="close">

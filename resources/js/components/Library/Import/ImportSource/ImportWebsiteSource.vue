@@ -54,7 +54,7 @@
         <!-- Website request error -->
         <v-alert
             v-if="!loading && websiteRequestStatus === 'error'"
-            border="left"
+            border="start"
             type="error"
         >
             An error has occurred while requesting the website content.

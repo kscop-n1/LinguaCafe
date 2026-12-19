@@ -28,7 +28,7 @@
                     <v-card-title class="book-title pa-3">
                         <div class="book-title-text default-font">{{ book.name }}</div>
                         <v-spacer></v-spacer>
-                        <v-menu content-class="book-menu" rounded location="bottom end" :offset="[0, -5]">
+                        <v-menu content-class="book-menu" location="bottom end" :offset="[0, -5]">
                             <template v-slot:activator="{ props }">
                                 <v-btn icon class="compact-action-button" v-bind="props"><v-icon>mdi-dots-horizontal</v-icon></v-btn>
                             </template>
@@ -132,14 +132,14 @@
                     @update:model-value="saveWordCountDisplayType"
                     title="Word count display type"
                 >
-                    <v-btn small class="px-1" min-width="40px">
-                        <v-icon small>mdi-numeric</v-icon>
+                    <v-btn size="small" class="px-1" min-width="40px">
+                        <v-icon size="small">mdi-numeric</v-icon>
                     </v-btn>
-                    <v-btn small class="px-1" min-width="40px">
+                    <v-btn size="small" class="px-1" min-width="40px">
                         Mixed
                     </v-btn>
-                    <v-btn small class="px-1" min-width="40px">
-                        <v-icon small>mdi-percent</v-icon>
+                    <v-btn size="small" class="px-1" min-width="40px">
+                        <v-icon size="small">mdi-percent</v-icon>
                     </v-btn>
                 </v-btn-toggle>
             </v-card-title>

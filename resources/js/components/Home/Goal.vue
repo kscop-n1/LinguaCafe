@@ -39,8 +39,8 @@
         </v-card-text>
         <v-card-actions class="goal-actions">
             <v-spacer></v-spacer> 
-            <v-btn plain to="/review/false/-1/-1" v-if="name == 'Reviews'">Start review</v-btn>
-            <v-btn plain to="/books" v-if="name == 'Reading' || name == 'New words'">Library</v-btn>
+            <v-btn variant="plain" to="/review/false/-1/-1" v-if="name == 'Reviews'">Start review</v-btn>
+            <v-btn variant="plain" to="/books" v-if="name == 'Reading' || name == 'New words'">Library</v-btn>
         </v-card-actions>
     </v-card>
 </template>

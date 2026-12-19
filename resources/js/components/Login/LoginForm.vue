@@ -33,7 +33,7 @@
                         class="rounded-lg mb-8"
                         color="primary"
                         type="info" 
-                        border="left"
+                        border="start"
                     >
                         It seems like this is your first time using LinguaCafe after installation. Please create your first user, 
                         it will be automatically set as admin.
@@ -58,7 +58,7 @@
                         class="rounded-lg mb-8"
                         color="success"
                         type="success"
-                        border="left"
+                        border="start"
                     >
                         User account created successfully.
                     </v-alert>                
@@ -95,7 +95,7 @@
                         class="rounded-lg mt-4 mb-0"
                         color="error"
                         type="error"
-                        border="left"
+                        border="start"
                     >
                         {{ error }}
                     </v-alert>
