@@ -52,8 +52,7 @@
 
             <!-- Text -->
             <v-card
-                :outlined="theme !== 'eink'"
-                :flat="theme == 'eink'"
+                :variant="theme === 'eink' ? 'flat' : 'outlined'"
                 v-if="!finished && !saving"
                 id="reader"
                 :class="{
@@ -130,13 +129,13 @@
                 background="foreground"
             >
                 <!-- Title -->
-                <v-card-title v-if="!saving && !finishError"><v-icon large color="success" class="mr-1">mdi-bookmark-check</v-icon>Congratulations!</v-card-title>
+                <v-card-title v-if="!saving && !finishError"><v-icon size="36" color="success" class="mr-1">mdi-bookmark-check</v-icon>Congratulations!</v-card-title>
                 <v-card-title v-if="saving">Updating data...</v-card-title>
                 <v-card-text v-if="saving" height="200px"></v-card-text>
                 <v-card-text v-if="!saving && finishError" height="300px">
                     <v-alert
                         class="my-3"
-                        border="left"
+                        border="start"
                         type="error"
                         v-if="finishError"
                     >

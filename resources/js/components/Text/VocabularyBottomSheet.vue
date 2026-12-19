@@ -70,7 +70,7 @@
                         no-resize
                         rounded
                         hide-details
-                        height="80"
+                        rows="3"
                         disabled
                         :model-value="phraseText"
                         @keydown.stop=";"
@@ -86,7 +86,7 @@
                         no-resize
                         rounded
                         hide-details
-                        height="100"
+                        rows="4"
                         v-model="reading"
                         @keyup="inputChanged"
                         @keydown.stop=";"
@@ -101,7 +101,7 @@
                         no-resize
                         rounded
                         hide-details
-                        height="100"
+                        rows="4"
                         v-model="translationText"
                         @keyup="inputChanged('translation')"
                         @keydown.stop=";"
@@ -218,7 +218,7 @@
             <v-btn 
                 class="w-100 mx-0"
                 height="42px"
-                small
+                size="small"
                 rounded
                 variant="flat"
                 color="success"

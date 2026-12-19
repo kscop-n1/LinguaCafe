@@ -6,7 +6,7 @@
             class="media-player-subtitle-info mt-12 mb-6 rounded-lg"
             color="primary"
             type="info"
-            border="left"
+            border="start"
         >
             Choose a subtitle from the media currently being played on your Jellyfin server. 
             You can import them seamlessly into LinguaCafe for later reading.
@@ -58,7 +58,7 @@
                 <v-alert
                     color="error"
                     type="error"
-                    border="left"
+                    border="start"
                 >
                     Cannot connect to Jellyfin.
                 </v-alert>
@@ -105,7 +105,7 @@
                 <v-alert
                     class="media-player-subtitle-info my-6 rounded-lg"
                     color="primary"
-                    border="left"
+                    border="start"
                     icon="mdi-progress-clock"
                 >
                     Your selected subtitle is being processed. This can take 10 to 30 seconds. 

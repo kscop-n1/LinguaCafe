@@ -47,7 +47,7 @@
                         clearable
                         ref="image"
                         accept=".jpg,.jpeg,.png,.webp"
-                        placeholder="Cover image"
+                        label="Cover image"
                         prepend-icon="mdi-image"
                         @update:model-value="imageChanged"
                     ></v-file-input>
@@ -69,14 +69,14 @@
                                 @click="uploadImageButton"
                             >
                                 
-                                <h4><v-icon large>mdi-file-upload</v-icon> Change image</h4>
+                                <h4><v-icon size="36">mdi-file-upload</v-icon> Change image</h4>
                             </div>
                         </div>
                     </template>
                     
                     <v-alert
                         class="my-3" 
-                        border="left"
+                        border="start"
                         type="error"
                         v-if="saveResult == 'error'"
                     >
@@ -85,7 +85,7 @@
 
                     <v-alert
                         class="my-3" 
-                        border="left"
+                        border="start"
                         type="success"
                         v-if="saveResult == 'success'"
                     >

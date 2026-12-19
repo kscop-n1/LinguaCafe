@@ -51,7 +51,7 @@
                     class="rounded-lg mt-4 mb-0"
                     color="error"
                     type="error"
-                    border="left"
+                    border="start"
                 >
                     <div v-html="saveResult"></div>
                 </v-alert>
@@ -61,7 +61,7 @@
                     class="rounded-lg mt-4 mb-0"
                     color="success"
                     type="success"
-                    border="left"
+                    border="start"
                 >
                     Password changed successfully!
                 </v-alert>

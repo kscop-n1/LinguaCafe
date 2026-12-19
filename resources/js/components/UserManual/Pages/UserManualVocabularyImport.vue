@@ -39,7 +39,7 @@
                 is provided, and it's left empty in a row, it will be overwritten in the database with an empty value.
 
                 <div class="my-5">
-                    <v-icon large class="mr-2" color="warning">mdi-alert</v-icon> Changes after importing cannot be reverted!
+                    <v-icon size="36" class="mr-2" color="warning">mdi-alert</v-icon> Changes after importing cannot be reverted!
                 </div>
 
                 After the import is complete, you will see a message about the number of created, updated and rejected words.

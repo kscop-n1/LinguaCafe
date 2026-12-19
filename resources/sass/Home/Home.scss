@@ -245,6 +245,13 @@
     }
 }
 
+// Footer links are touch targets: keep each one at least 24px tall (WCAG 2.2 target size).
+#about .footer-link-box a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+}
+
 @media (max-width: 700px) {
     #goals {
         display: grid;

@@ -33,7 +33,7 @@
             <template v-if="totalReviews === 0">
                 <!-- Card title -->
                 <v-card-title>
-                    <v-icon large color="error" class="mr-1">mdi-cards</v-icon>No cards to be reviewed.
+                    <v-icon size="36" color="error" class="mr-1">mdi-cards</v-icon>No cards to be reviewed.
                 </v-card-title>
 
                 <!-- Card content -->
@@ -46,7 +46,7 @@
             <template v-if="totalReviews > 0">
                 <!-- Card title -->
                 <v-card-title>
-                    <v-icon large color="success" class="mr-1">mdi-bookmark-check</v-icon>Congratulations!
+                    <v-icon size="36" color="success" class="mr-1">mdi-bookmark-check</v-icon>Congratulations!
                 </v-card-title>
 
                 <!-- Card content -->
@@ -71,8 +71,7 @@
             <!-- Progress bar -->
             <div id="review-progress-line" class="d-flex align-center">
                 <v-badge
-                    left
-                    overlap
+                    location="top start"
                     color="success"
                     icon="mdi-check"
                 >
@@ -89,14 +88,13 @@
                     id="review-progress-bar"
                     color="success"
                     bg-color="foreground"
-                    background-opacity="1"
+                    bg-opacity="1"
                     height="36"
                     :model-value="reviewProgressPercentage"
                     class="rounded-pill border mx-6"
                 >
                 </v-progress-linear>
                 <v-badge
-                    overlap
                     color="error"
                     icon="mdi-cards"
                 >
