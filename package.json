@@ -32,6 +32,14 @@
         "vite": "^7.3.7",
         "vitest": "^4.1.12"
     },
+    "overrides": {
+        "js-beautify": {
+            "glob": "^14.0.9"
+        },
+        "editorconfig": {
+            "minimatch": "^11.0.8"
+        }
+    },
     "dependencies": {
         "@mdi/font": "^7.4.47",
         "@vitejs/plugin-vue": "^6.0.7",
