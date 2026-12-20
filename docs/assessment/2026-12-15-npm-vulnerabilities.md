@@ -172,6 +172,8 @@ Each row links the official GitHub advisory record read on this date; full fetch
 
 ## Residual gate and options
 
+Resolved in the formatter follow-up authorized on 2026-12-16: scoped npm overrides select glob `^14.0.9` under js-beautify and minimatch `^11.0.8` under editorconfig; the lock-only semver refresh selects `7.8.6` (GHSA-rfgr-cjwv-66j6). The additional lock-only Vite update from `7.3.7` to `7.3.8`, authorized on 2026-12-19, resolves [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) (CVE-2026-140097) within the existing declared range; full and omit-dev audits report zero vulnerabilities. The four formatter findings described below are historical; remove the overrides when upstream consumers adopt fixed ranges.
+
 Four moderate affected-package entries remain: `glob 10.5.0`, `minimatch 9.0.9`, and propagated `editorconfig 1.0.7` / `js-beautify 1.15.4` findings. There is no compatible patched release in the current glob 10 and minimatch 9 ranges. `js-beautify` requests glob `^10.4.2`; glob/editorconfig request minimatch 9. The registry's `fixAvailable: true` is not evidence that a supported patch exists for those consumers.
 
 The cancellation advisory needs use of a cancelled glob walk; the ignore advisory needs an absolute exclusion with braces in root/cwd. Minimatch amplification requires untrusted patterns and optimization level at least 2; the escape advisory concerns treating escaped text as a literal pattern. Test-utils imports js-beautify HTML formatting. Its installed CLI has wider filesystem functionality; no guarantee of safety is made for arbitrary developer use. Application HTTP requests are not passed to these glob APIs in the traced browser graph.
