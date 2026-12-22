@@ -636,6 +636,49 @@ describe('UserSettingsThemes', () => {
         expect(wrapper.vm.lightTheme[0].value).toBe(before);
     });
 
+    // Each theme keeps its own rows; an edit in one theme must reach only that theme.
+    const themeArrays = { light: 'lightTheme', dark: 'darkTheme', eink: 'einkTheme' };
+    const storedValues = (wrapper, theme) => wrapper.vm[themeArrays[theme]].map((color) => color.value);
+
+    it.each([
+        ['dark', '#13579b'],
+        ['eink', '#2468ac'],
+    ])('stores and saves a hex value edited in the %s theme only under that theme', async (theme, hex) => {
+        const wrapper = await open();
+        const others = Object.keys(themeArrays).filter((key) => key !== theme);
+        const name = wrapper.vm[themeArrays[theme]][0].name;
+        const before = Object.fromEntries(Object.keys(themeArrays).map((key) => [key, storedValues(wrapper, key)]));
+        expect(before[theme][0]).not.toBe(hex);
+
+        // Switch through the rendered theme selector's model binding.
+        wrapper.findComponent({ name: 'VSelect' }).vm.$emit('update:modelValue', theme);
+        await flushPromises();
+        expect(wrapper.vm.selectedTheme).toBe(theme);
+        expect(wrapper.find('tbody tr').text()).toContain(name);
+
+        await type(hexInputs(wrapper)[0], '#12');
+        expect(storedValues(wrapper, theme)).toEqual(before[theme]);
+        expect(messages(wrapper)).toContain('Invalid hex value.');
+        expect(isDisabled(saveButton(wrapper))).toBe(true);
+
+        await type(hexInputs(wrapper)[0], hex);
+        expect(wrapper.vm[themeArrays[theme]][0].value).toBe(hex);
+        expect(storedValues(wrapper, theme).slice(1)).toEqual(before[theme].slice(1));
+        others.forEach((other) => expect(storedValues(wrapper, other)).toEqual(before[other]));
+
+        expect(isDisabled(saveButton(wrapper))).toBe(false);
+        await saveButton(wrapper).trigger('click');
+        await flushPromises();
+
+        expect(postsTo('/settings/user/update')).toHaveLength(1);
+        expect(savedColors()[theme][name]).toBe(hex);
+        others.forEach((other) => {
+            const otherRows = wrapper.vm[themeArrays[other]];
+            otherRows.forEach((color, index) => expect(savedColors()[other][color.name]).toBe(before[other][index]));
+            expect(Object.values(savedColors()[other])).not.toContain(hex);
+        });
+    });
+
     it('shows the error and recovers when the server rejects the save', async () => {
         const wrapper = await open();
         mockAxios(() => failure(500));
