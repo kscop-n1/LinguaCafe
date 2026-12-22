@@ -24,7 +24,7 @@
                     class="rounded-lg"
                     color="success"
                     type="success"
-                    border="left"
+                    border="start"
                 >
                     Languages has been successfully uninstalled.
                 </v-alert>
@@ -36,7 +36,7 @@
                     class="rounded-lg mt-4"
                     color="error"
                     type="error"
-                    border="left"
+                    border="start"
                 >
                     An error has occurred while uninstalling the languages. Please wait a few seconds, and try again.
                 </v-alert>

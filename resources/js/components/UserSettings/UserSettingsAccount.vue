@@ -38,7 +38,7 @@
                     </v-btn>
 
                     <!-- Password changed success message -->
-                    <v-alert class="mb-0" border="left" color="success" density="compact" v-else>
+                    <v-alert class="mb-0" border="start" color="success" density="compact" v-else>
                         Your password has been changed successfully.
                     </v-alert>
                 </div>
@@ -47,7 +47,7 @@
 
         <!-- Delete language data -->
         <div class="subheader mt-6 mb-2 d-flex">
-            <v-icon large color="red" class="mr-2">
+            <v-icon size="36" color="red" class="mr-2">
                 mdi-alert
             </v-icon>
                 
@@ -96,7 +96,7 @@
                     class="rounded-lg mt-4 mb-0"
                     color="error"
                     type="error"
-                    border="left"
+                    border="start"
                 >
                     An error has occurred while deleting your {{ formattedLanguageText }} data.
                 </v-alert>
@@ -107,7 +107,7 @@
                     class="rounded-lg mt-4 mb-0"
                     color="success"
                     type="success"
-                    border="left"
+                    border="start"
                 >
                     Your {{ formattedLanguageText }} data has been deleted successfully. 
                 </v-alert>

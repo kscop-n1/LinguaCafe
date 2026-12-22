@@ -14,7 +14,7 @@
                     class="rounded-lg"
                     color="primary"
                     type="info"
-                    border="left"
+                    border="start"
                 >
                     This setting will only affect today's and upcoming days' goal. Past days' goals will not be affected.
                 </v-alert>

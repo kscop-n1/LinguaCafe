@@ -128,7 +128,7 @@
                             no-resize
                             rounded
                             hide-details
-                            height="100"
+                            rows="4"
                             v-model="translationText"
                             @keyup="inputChanged('translation')"
                             @keydown.stop=";"
@@ -161,14 +161,14 @@
                     <v-card-actions v-if="type !== 'word'" class="mt-2 pl-0">
                         <v-spacer />
                         <v-btn 
-                            small
+                            size="small"
                             rounded
                             color="success"
                             @click="addNewPhrase"
                             v-if="type == 'new-phrase'"
                         >Save phrase</v-btn>
                         <v-btn 
-                            small
+                            size="small"
                             rounded
                             color="error"
                             @click="deletePhrase"
@@ -243,7 +243,7 @@
                             no-resize
                             rounded
                             hide-details
-                            height="100"
+                            rows="4"
                             v-model="reading"
                             @keyup="inputChanged"
                             @keydown.stop=";"

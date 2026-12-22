@@ -245,6 +245,22 @@
     }
 }
 
+// Footer links are touch targets: keep each one at least 24px tall (WCAG 2.2 target size).
+#about .footer-link-box a {
+    // Not a flex container: a flex item icon would be decorated by the link underline.
+    display: inline-block;
+    min-height: 24px;
+    line-height: 24px;
+}
+
+// While the bottom navigation is shown, keep the last footer link clear of it (the 100px matches
+// the rule for every other page container in app.scss; Home wraps its container in a div, so that rule never reaches it).
+@media (max-width: 959px) {
+    #home {
+        padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
 @media (max-width: 700px) {
     #goals {
         display: grid;

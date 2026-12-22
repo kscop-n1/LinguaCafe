@@ -5,7 +5,7 @@
             <!--Plain text -->
             <div class="import-type-button rounded-lg mx-2 mb-4" @click="selectImportType('plain-text')">
                 <div class="import-type-button-icon-box">
-                    <v-icon large>mdi-text-box</v-icon>
+                    <v-icon size="36">mdi-text-box</v-icon>
                 </div>
                 <span>Plain text</span>
             </div>
@@ -13,7 +13,7 @@
             <!-- Text file -->
             <div class="import-type-button rounded-lg mx-2 mb-4" @click="selectImportType('text-file')">
                 <div class="import-type-button-icon-box">
-                    <v-icon large>mdi-file-document</v-icon>
+                    <v-icon size="36">mdi-file-document</v-icon>
                 </div>
                 <span>Text file</span>
             </div>
@@ -21,7 +21,7 @@
             <!-- E-book -->
             <div class="import-type-button rounded-lg mx-2 mb-4" @click="selectImportType('e-book')">
                 <div class="import-type-button-icon-box">
-                    <v-icon large>mdi-book</v-icon>
+                    <v-icon size="36">mdi-book</v-icon>
                 </div>
                 <span>E-book</span>
             </div>
@@ -29,7 +29,7 @@
             <!-- Youtube -->
             <div class="import-type-button rounded-lg mx-2 mb-4" @click="selectImportType('youtube')">
                 <div class="import-type-button-icon-box">
-                    <v-icon large>mdi-youtube</v-icon>
+                    <v-icon size="36">mdi-youtube</v-icon>
                 </div>
                 <span>Youtube</span>
             </div>
@@ -37,7 +37,7 @@
             <!-- Jellyfin subtitle -->
             <div class="import-type-button rounded-lg mx-2 mb-4" @click="selectImportType('jellyfin-subtitle')" v-if="jellyfinEnabled">
                 <div class="import-type-button-icon-box">
-                    <v-icon large>mdi-movie</v-icon>
+                    <v-icon size="36">mdi-movie</v-icon>
                 </div>
                 <span>Jellyfin subtitle</span>
             </div>
@@ -45,7 +45,7 @@
             <!-- Subtitle file -->
             <div class="import-type-button rounded-lg mx-2 mb-4" @click="selectImportType('subtitle-file')">
                 <div class="import-type-button-icon-box">
-                    <v-icon large>mdi-subtitles</v-icon>
+                    <v-icon size="36">mdi-subtitles</v-icon>
                 </div>
                 <span>Subtitle file</span>
             </div>
@@ -53,7 +53,7 @@
             <!-- Website -->
             <div class="import-type-button rounded-lg mx-2 mb-4" @click="selectImportType('website')" v-if="websiteImportSupported">
                 <div class="import-type-button-icon-box">
-                    <v-icon large>mdi-web</v-icon>
+                    <v-icon size="36">mdi-web</v-icon>
                 </div>
                 <span>Website</span>
             </div>

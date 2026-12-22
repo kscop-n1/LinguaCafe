@@ -4,7 +4,7 @@
          <div class="search-result disabled" v-if="dictionaryApiSearchLoading">
             <div class="search-result-title">
                 <div class="dictionary-title-icon mr-1" style="background-color: rgb(var(--v-theme-primary));">
-                    <v-icon small>mdi-translate</v-icon>
+                    <v-icon size="small">mdi-translate</v-icon>
                 </div>
                 {{ $props.searchTerm }}
                 <div class="search-result-word default-font" :title="$props.searchTerm">API search</div>
@@ -23,7 +23,7 @@
 
             <div class="search-result-title">
                 <div class="dictionary-title-icon mr-1" :style="{'background-color': searchResult.dictionaryColor}">
-                    <v-icon small>mdi-translate</v-icon>
+                    <v-icon size="small">mdi-translate</v-icon>
                 </div>
                 {{ searchResult.dictionary }} <div class="search-result-word default-font" :title="$props.searchTerm">{{ $props.searchTerm }}</div>
             </div>
@@ -35,7 +35,7 @@
                 class="search-result-definition rounded"
                 @click="addDefinitionToInput(definition)"
             >
-                {{ definition }} <v-icon small>mdi-plus</v-icon>
+                {{ definition }} <v-icon size="small">mdi-plus</v-icon>
             </div>
         </div>
 
@@ -43,7 +43,7 @@
         <div class="search-result disabled" v-if="dictionarySearchLoading">
             <div class="search-result-title">
                 <div class="dictionary-title-icon mr-1" style="background-color: rgb(var(--v-theme-primary));">
-                    <v-icon small>mdi-list-box</v-icon>
+                    <v-icon size="small">mdi-list-box</v-icon>
                 </div>
                 <span class="default-font" :title="$props.searchTerm">{{ $props.searchTerm }}</span> <div class="search-result-word">Dictionary search</div>
             </div>
@@ -57,7 +57,7 @@
         <div class="search-result disabled" v-if="!dictionarySearchLoading && !dictionarySearchResultsFound">
             <div class="search-result-title default-font" :title="$props.searchTerm">
                 <div class="dictionary-title-icon mr-1" style="background-color: rgb(var(--v-theme-primary));">
-                    <v-icon small>mdi-list-box</v-icon>
+                    <v-icon size="small">mdi-list-box</v-icon>
                 </div>
                 {{ $props.searchTerm }}
             </div>
@@ -74,7 +74,7 @@
                 <div v-for="(record, recordIndex) in searchResult.records" :key="recordIndex">
                     <div class="search-result-title" :title="record.word">
                         <div class="dictionary-title-icon mr-1"  :style="{'background-color': searchResult.color}">
-                            <v-icon small>mdi-list-box</v-icon>
+                            <v-icon size="small">mdi-list-box</v-icon>
                         </div>
                         {{ searchResult.dictionary}}<div class="search-result-word" :title="record.word"> {{ record.word }} </div>
                     </div>
@@ -85,7 +85,7 @@
                         class="search-result-definition rounded"
                         @click="addDefinitionToInput(definition)"
                     >
-                        {{ definition }} <v-icon small>mdi-plus</v-icon>
+                        {{ definition }} <v-icon size="small">mdi-plus</v-icon>
                     </div>
                 </div>
             </template>
@@ -95,13 +95,13 @@
                 <div v-for="(record, recordIndex) in searchResult.records" :key="recordIndex">
                     <div class="search-result-title" :title="record.word">
                         <div class="dictionary-title-icon mr-1"  :style="{'background-color': searchResult.color}">
-                            <v-icon small>mdi-list-box</v-icon>
+                            <v-icon size="small">mdi-list-box</v-icon>
                         </div>
                         {{ searchResult.dictionary}}<div class="search-result-word default-font" :title="record.word"> {{ record.word }} </div>
                     </div>
                     
                     <div class="search-result-definition rounded" v-for="(definition, definitionIndex) in record.definitions" :key="definitionIndex" @click="addDefinitionToInput(definition)">
-                        {{ definition }} <v-icon small>mdi-plus</v-icon>
+                        {{ definition }} <v-icon size="small">mdi-plus</v-icon>
                     </div>
                 
                     <template v-if="record.otherForms.length">

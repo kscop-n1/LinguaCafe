@@ -15,7 +15,8 @@
         "audit:migration:review": "sh scripts/audit-migration-review.sh",
         "check:css": "node scripts/check-css-legacy.js && node scripts/check-dark-theme-contrast.js",
         "check:dark-theme": "node scripts/check-dark-theme-contrast.js",
-        "check:migration": "npm run check:deps && npm run check:legacy:hard && npm run production"
+        "check:vuetify-props": "node scripts/check-vuetify-props.js",
+        "check:migration": "npm run check:deps && npm run check:legacy:hard && npm run check:vuetify-props && npm run production"
     },
     "devDependencies": {
         "@vue/test-utils": "^2.4.11",
