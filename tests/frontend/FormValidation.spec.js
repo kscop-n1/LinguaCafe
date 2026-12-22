@@ -427,6 +427,20 @@ describe('ChangePasswordDialog', () => {
         expect(fields(wrapper)[0].element.value).toBe('abcdefgh');
     });
 
+    it('lets the dialog grow with its error messages instead of fixing its height', async () => {
+        const wrapper = open();
+        await flushPromises();
+        await type(fields(wrapper)[0], 'short');
+        await type(fields(wrapper)[1], 'different-one');
+
+        // A fixed height clips the action row once two messages wrap on a narrow screen.
+        const dialog = wrapper.find('.dialog-stub');
+        expect(dialog.attributes('height')).toBeUndefined();
+        expect(dialog.attributes('max-width')).toBe('600px');
+        expect(messages(wrapper)).toHaveLength(2);
+        expect(buttonByText(wrapper, 'Change password')).toBeDefined();
+    });
+
     it('refuses a short password and a mismatched confirmation without a request', async () => {
         const wrapper = open();
         await flushPromises();
