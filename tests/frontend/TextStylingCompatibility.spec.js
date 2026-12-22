@@ -243,8 +243,14 @@ describe('where saved text styling is read', () => {
         'reset-text-styling-dialog': { template: '<div />' },
         'v-select': passthrough,
         'v-slider': passthrough,
-        // a form that accepts the submit, whichever way the component asks it to validate
-        'v-form': { template: '<form><slot /></form>', methods: { validate: () => Promise.resolve({ valid: true, errors: [] }), reset() {}, resetValidation() {} } },
+        // a valid form, whichever way the component reads it: through validate() or through v-model,
+        // which the real v-form updates with its validity after mounting
+        'v-form': {
+            template: '<form><slot /></form>',
+            emits: ['update:modelValue'],
+            mounted() { this.$emit('update:modelValue', true); },
+            methods: { validate: () => Promise.resolve({ valid: true, errors: [] }), reset() {}, resetValidation() {} },
+        },
     };
 
     function lastUpdate(wrapper) {
