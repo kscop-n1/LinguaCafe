@@ -144,7 +144,7 @@
             async save() {
                 // The keyboard path refuses what the disabled Save button refuses.
                 const form = this.$refs.editChapterForm;
-                if (!form || this.loading || this.saving || this.saveResult === 'success' || this.type !== 'text') {
+                if (!form || this.saveResult === 'success' || this.type !== 'text') {
                     return;
                 }
 

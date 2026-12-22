@@ -173,7 +173,7 @@
         methods: {
             async importFromCsv() {
                 const fileInput = this.$refs.importFile;
-                if (!fileInput || this.loading) {
+                if (!fileInput) {
                     return;
                 }
 

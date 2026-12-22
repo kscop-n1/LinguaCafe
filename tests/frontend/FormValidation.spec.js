@@ -275,6 +275,22 @@ describe('EditBookChapterDialog', () => {
         expect(wrapper.emitted()['chapter-saved']).toHaveLength(1);
     });
 
+    it('refuses Enter after the chapter was saved, like the disabled Save button', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        const wrapper = open();
+        await flushPromises();
+        await type(nameInput(wrapper), 'Chapter 1');
+        await buttonByText(wrapper, 'Save').trigger('click');
+        await flushPromises();
+        expect(post).toHaveBeenCalledTimes(1);
+
+        await pressEnter(wrapper.find('.dialog-stub'));
+        await wrapper.vm.save();
+        expect(post).toHaveBeenCalledTimes(1);
+        expect(wrapper.text()).toContain('Chapter has been saved successfully.');
+        expect(wrapper.emitted()['chapter-saved']).toHaveLength(1);
+    });
+
     it('shows the error and recovers when the server rejects the save', async () => {
         mockAxios(() => failure(500));
         const wrapper = open();
@@ -730,6 +746,31 @@ describe('AdminEditFontTypeDialog', () => {
         expect(uploadWrapper.text()).toContain('An error has occured while uploading the font type.');
     });
 
+    it('sends one request when the upload is started twice before the first answer', async () => {
+        mockAxios(() => new Promise(() => {}));
+        const wrapper = upload();
+        await flushPromises();
+        await type(nameInput(wrapper), 'New font');
+        await chooseFile(wrapper.find('input[type="file"]'), file('font.ttf'));
+
+        wrapper.vm.uploadFont();
+        wrapper.vm.uploadFont();
+        await flushPromises();
+
+        expect(post).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses an upload for a default font even with a valid name and file', async () => {
+        const wrapper = upload({ default: true, _name: 'Default font' });
+        await flushPromises();
+        await chooseFile(wrapper.find('input[type="file"]'), file('font.ttf'));
+        expect(isDisabled(buttonByText(wrapper, 'Upload'))).toBe(true);
+
+        await wrapper.vm.uploadFont();
+
+        expect(post).not.toHaveBeenCalled();
+    });
+
     it('sends one request when the save is started twice, and none for a default font', async () => {
         mockAxios(() => new Promise(() => {}));
         const wrapper = edit();
@@ -929,6 +970,8 @@ describe('validate() call sites', () => {
 
     it('leaves no bare template wrapper in the password dialog', () => {
         const source = fs.readFileSync(path.join(root, 'components/UserSettings/ChangePasswordDialog.vue'), 'utf8');
-        expect(source).not.toMatch(/<template>/);
+        const form = source.match(/<v-form[\s\S]*<\/v-form>/)[0];
+        expect(form).toContain('type="password"');
+        expect(form).not.toMatch(/<template\b/);
     });
 });

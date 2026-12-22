@@ -118,9 +118,8 @@
         },
         methods: {
             async save() {
-                // The keyboard path refuses what the disabled Save button refuses.
                 const form = this.$refs.userForm;
-                if (!form || this.saving || this.saveResult === 'success') {
+                if (!form) {
                     return;
                 }
 
@@ -130,7 +129,8 @@
                     return;
                 }
 
-                // Another submit may have started while the validation was pending.
+                // The keyboard path refuses what the disabled Save button refuses,
+                // and another submit may have started while the validation was pending.
                 if (this.saving || this.saveResult === 'success') {
                     return;
                 }
