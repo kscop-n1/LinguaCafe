@@ -242,7 +242,7 @@
                     class="rounded-lg"
                     color="success"
                     type="success"
-                    border="left"
+                    border="start"
                 >
                     Dictionary saved successfully.
                 </v-alert>

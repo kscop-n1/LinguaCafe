@@ -155,7 +155,7 @@
                     no-resize
                     rounded
                     hide-details
-                    height="80"
+                    rows="3"
                     disabled
                     :model-value="phraseText"
                     @keydown.stop=";"
@@ -171,7 +171,7 @@
                     no-resize
                     rounded
                     hide-details
-                    height="80"
+                    rows="3"
                     v-model="reading"
                     @keyup="inputChanged"
                     @keydown.stop=";"
@@ -191,14 +191,14 @@
                             :class="{'v-btn--active': stage == 0}"
                             @click="setStage(0)" 
                         >
-                            <v-icon small>mdi-check</v-icon>
+                            <v-icon size="small">mdi-check</v-icon>
                         </v-btn>
                         <v-btn 
                             :class="{'v-btn--active': stage == 1}" 
                             @click="setStage(1)" 
                             v-if="type == 'word'"
                         >
-                            <v-icon small>mdi-close</v-icon>
+                            <v-icon size="small">mdi-close</v-icon>
                         </v-btn>
                     </div>
                 </template>
@@ -216,7 +216,7 @@
                     no-resize
                     rounded
                     hide-details
-                    height="100"
+                    rows="4"
                     v-model="translationText"
                     @keyup="inputChanged('translation')"
                     @keydown.stop=";"
@@ -249,14 +249,14 @@
                 <div v-if="type !== 'word'" class="d-flex mt-2 pl-0">
                     <v-spacer />
                     <v-btn 
-                        small
+                        size="small"
                         rounded
                         color="success"
                         @click="addNewPhrase"
                         v-if="type == 'new-phrase'"
                     >Save phrase</v-btn>
                     <v-btn 
-                        small
+                        size="small"
                         rounded
                         color="error"
                         @click="deletePhrase"

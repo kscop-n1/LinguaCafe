@@ -42,13 +42,14 @@
                     <v-col class="slider-container d-flex pt-xs-0 pt-sm-0 pt-md-3 align-center">
                         <v-slider
                             v-model="settings.fontSize"
-                            :tick-labels="['Small', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Large']"
+                            :ticks="{ 12: 'Small', 30: 'Large' }"
+                            show-ticks="always"
                             :tick-size="0"
                             :min="12"
                             :max="30"
                             step="1"
                             thumb-label="always"
-                            thumb-size="38"
+                            thumb-size="20"
                             track-color="#c5c5c5"
                             @update:model-value="saveSettings"
                         ></v-slider>
@@ -155,12 +156,13 @@
                     <v-col class="slider-container d-flex pt-xs-0 pt-sm-0 pt-md-3 align-center">
                         <v-slider
                             v-model="settings.vocabularyHoverBoxDelay"
-                            :tick-labels="['200ms', '', '', '', '', '', '', '', '1000ms']"
+                            :ticks="{ 200: '200ms', 1000: '1000ms' }"
+                            show-ticks="always"
                             :tick-size="0"
                             :min="200"
                             :max="1000"
                             thumb-label="always"
-                            thumb-size="38"
+                            thumb-size="20"
                             step="100"
                             track-color="#c5c5c5"
                             @update:model-value="saveSettings"
@@ -212,12 +214,13 @@
                     <v-col cols="12" md="8" class="switch-container d-flex align-center mt-0 pt-3 justify-end">
                                 <v-slider
                                         v-model="settings.textToSpeechSpeed"
-                                        :tick-labels="['0.3', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '2']"
+                                        :ticks="{ 0.3: '0.3', 2: '2' }"
+                                        show-ticks="always"
                                         :tick-size="0"
                                         :max="2"
                                         :min="0.3"
                                         thumb-label="always"
-                                        thumb-size="38"
+                                        thumb-size="20"
                                         step="0.1"
                                         track-color="#c5c5c5"
                                         class="align-center"

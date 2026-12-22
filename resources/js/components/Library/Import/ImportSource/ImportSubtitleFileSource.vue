@@ -11,7 +11,7 @@
             hint="Accepted formats: .srt .ass"
             ref="subtitleFile"
             accept=".srt,.ass"
-            placeholder="Subtitle file"
+            label="Subtitle file"
             prepend-icon="mdi-book"
             class="mb-4"
             :rules="[rules.subtitleFileRule]"
@@ -30,7 +30,7 @@
         <!-- Error -->
         <v-alert
             v-if="!loading && error"
-            border="left"
+            border="start"
             type="error"
         >
             An error has occurred while retrieving the contents of the subtitle file. Please try again, and if the error does not get resolved, 

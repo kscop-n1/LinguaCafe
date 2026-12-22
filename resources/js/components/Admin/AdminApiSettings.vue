@@ -110,7 +110,7 @@
                         class="rounded-lg mt-2"
                         color="error"
                         type="error"
-                        border="left"
+                        border="start"
                     >
                         DeepL API call failed. Please make sure that your API key is valid and DeepL services are online.
                     </v-alert>
@@ -284,7 +284,7 @@
                 class="rounded-lg my-3"
                 color="error"
                 type="error"
-                border="left"
+                border="start"
             >
                 An error has occurred while saving API settings.
             </v-alert>

@@ -11,7 +11,7 @@
             hint="Accepted format: .txt"
             ref="textFile"
             accept=".txt"
-            placeholder="Text file"
+            label="Text file"
             prepend-icon="mdi-book"
             :rules="[rules.textFileRule]"
             @update:model-value="textFileSelected"

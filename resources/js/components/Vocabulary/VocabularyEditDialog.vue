@@ -107,8 +107,8 @@
 
                 <!-- Arrows -->
                 <div id="vocabulary-edit-middle" v-if="$props.itemType == 'Word'">
-                    <div class="arrow pt-2 text-center"><v-icon large>mdi-arrow-right</v-icon></div>
-                    <div class="arrow pt-2 text-center" v-if="['chinese', 'japanese'].includes($props.language)"><v-icon large>mdi-arrow-right</v-icon></div>
+                    <div class="arrow pt-2 text-center"><v-icon size="36">mdi-arrow-right</v-icon></div>
+                    <div class="arrow pt-2 text-center" v-if="['chinese', 'japanese'].includes($props.language)"><v-icon size="36">mdi-arrow-right</v-icon></div>
                 </div>
 
                 <!-- Word -->

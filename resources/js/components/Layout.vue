@@ -10,7 +10,6 @@
             <language-selection-dialog v-model="languageSelectionDialog"></language-selection-dialog>
             <v-navigation-drawer
                 id="navigation-drawer"
-                app
                 density="compact"
                 :class="{'eink': theme == 'eink'}"
                 :rail="display.md || navbarCollapsed"
@@ -24,7 +23,7 @@
                     <span class="text-text">Lingua Cafe</span>
                 </div>
 
-                <v-list nav shaped density="compact" class="pl-0">
+                <v-list nav rounded="shaped" density="compact" class="pl-0">
                     <!-- Navigation buttons -->
                     <v-list-item
                         class="navigation-button"
@@ -49,7 +48,7 @@
                 <template v-slot:append>
                     <!-- Large navigation drawer -->
                     <template v-if="!display.md && !navbarCollapsed">
-                        <v-list nav shaped density="compact" class="navigation-bottom-list pl-0">
+                        <v-list nav rounded="shaped" density="compact" class="navigation-bottom-list pl-0">
                             <!-- Navigation buttons -->
                             <v-list-item class="navigation-button navigation-bottom-item" @click="collapseNavbar">
                                 <template #prepend>
@@ -90,7 +89,7 @@
             </v-navigation-drawer>
 
             <!-- Bottom navigation -->
-            <v-bottom-navigation density="compact" grow shift class="d-flex d-sm-flex d-md-none" bg-color="primary" color="on-primary">
+            <v-bottom-navigation density="compact" grow class="d-flex d-sm-flex d-md-none" bg-color="primary" color="on-primary">
                 <v-btn class="text-decoration-none" width="60" style="float: left;" @click="drawer = true;">
                     <span>More</span>
                     <v-icon>mdi-menu</v-icon>

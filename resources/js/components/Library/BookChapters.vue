@@ -86,24 +86,24 @@
             <template v-slot:item.read_count="{ item }">
                 <v-chip
                     v-if="item.read_count > 0"
-                    small
+                    size="small"
                     class="read-status-chip"
                     variant="outlined"
                     color="primary"
                     title="Chapter has been finished at least once."
                 >
-                    <v-icon small left>mdi-check</v-icon>
+                    <v-icon size="18" start>mdi-check</v-icon>
                     {{ item.read_count }}x
                 </v-chip>
                 <v-chip
                     v-else
-                    small
+                    size="small"
                     class="read-status-chip"
                     variant="outlined"
                     color="grey"
                     title="Chapter has not been finished yet."
                 >
-                    <v-icon small left>mdi-book-open-page-variant</v-icon>
+                    <v-icon size="18" start>mdi-book-open-page-variant</v-icon>
                     No
                 </v-chip>
             </template>
@@ -238,7 +238,7 @@
                     <!-- Action buttons -->
                     <template v-if="item.processing_status == 'processed'">
                         <v-btn icon class="table-action-button compact-action-button" :to="'/chapters/read/' + item.id" title="Read"><v-icon>mdi-book-open-variant</v-icon></v-btn>
-                        <v-menu rounded location="bottom end" :offset="[0, -5]">
+                        <v-menu location="bottom end" :offset="[0, -5]">
                             <template v-slot:activator="{ props }">
                                 <v-btn icon class="table-action-button compact-action-button" title="Actions" v-bind="props"><v-icon>mdi-dots-horizontal</v-icon></v-btn>
                             </template>
@@ -252,12 +252,12 @@
 
                     <!-- Chapter importing loader -->
                     <template v-else-if="item.processing_status === 'unprocessed'">
-                        <v-chip small color="warning">importing</v-chip>
+                        <v-chip size="small" color="warning">importing</v-chip>
                     </template>
 
                     <!-- Chapter importing failed -->
                     <template v-else-if="item.processing_status === 'failed'">
-                        <v-chip small color="error">failed</v-chip>
+                        <v-chip size="small" color="error">failed</v-chip>
                     </template>
                 </div>
             </template>

@@ -108,7 +108,7 @@
             class="rounded-lg my-3"
             color="error"
             type="error"
-            border="left"
+            border="start"
         >
             An error has occurred while saving color theme settings.
         </v-alert>

@@ -129,7 +129,7 @@
                 class="rounded-lg mt-2"
                 color="success"
                 type="success"
-                border="left"
+                border="start"
             >
                 DeepL dictionary has been created successfully.
             </v-alert>
@@ -140,7 +140,7 @@
                 class="rounded-lg mt-2"
                 color="error"
                 type="error"
-                border="left"
+                border="start"
             >
                 An error has occurred while creating the DeepL dictionary.
             </v-alert>
