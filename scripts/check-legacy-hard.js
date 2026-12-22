@@ -1,5 +1,7 @@
 const fs = require('fs');
+const { createHash } = require('crypto');
 const path = require('path');
+const { scanDirectory } = require('./check-vuetify-props');
 
 const ROOT_DIR = path.join(__dirname, '..');
 const SCAN_DIRS = ['resources', 'app'];
@@ -7,7 +9,17 @@ const EXCLUDE_DIRS = ['node_modules', 'vendor', 'storage', 'public/build', '.git
 const EXCLUDE_FILES = ['PatchNotes.vue'];
 const FILE_EXTENSIONS = ['.vue', '.js', '.ts', '.blade.php'];
 
+// The original audit MQ-03 explicitly verified these two consumers tolerate ''.
+// Keep their exact audited contents; any edit revokes the exception. Never exempt
+// a directory or the optional-parameter pattern in other files.
+const AUDITED_OPTIONAL_ROUTE_FILES = {
+  'resources/js/components/Library/Library.vue': '4ed85096e711b92949c6742be96bf4b8ea3ae1566397492e7f35225daead6d19',
+  'resources/js/components/Review/Review.vue': 'e6c0c3de5117d4fe177b55b9b85501b058702a1a2ef4a866758d9c87b4f24f98',
+};
+
 const PATTERNS = [
+  // vue-router 4 uses '' for absent optional route parameters (MQ-03).
+  { optionalRoute: true, regex: /\bparams\s*\.\s*\w+\s*!==\s*undefined\b/g, desc: 'Undefined-only optional route parameter check (MQ-03)' },
   { regex: /new\s+Vue\s*\(/g, desc: 'Vue 2 app initialization (new Vue)' },
   { regex: /Vue\.use\s*\(/g, desc: 'Vue 2 plugin installation (Vue.use)' },
   { regex: /Vue\.extend\s*\(/g, desc: 'Vue.extend API' },
@@ -103,6 +115,10 @@ for (const scanDir of SCAN_DIRS) {
     const content = fs.readFileSync(filePath, 'utf8');
 
     for (const pattern of PATTERNS) {
+      if (pattern.optionalRoute && AUDITED_OPTIONAL_ROUTE_FILES[relPath] ===
+          createHash('sha256').update(content).digest('hex')) {
+        continue;
+      }
       pattern.regex.lastIndex = 0;
       let match;
       while ((match = pattern.regex.exec(content)) !== null) {
@@ -112,6 +128,12 @@ for (const scanDir of SCAN_DIRS) {
       }
     }
   });
+}
+
+// Include the template contract scan in the standalone hard gate as well as
+// check:migration (MQ-01, MQ-05 and MQ-11).
+for (const finding of scanDirectory(path.join(ROOT_DIR, 'resources', 'js'))) {
+  reportLegacyPattern(finding.message, finding.file, finding.line, finding.message);
 }
 
 if (matchCount > 0) {

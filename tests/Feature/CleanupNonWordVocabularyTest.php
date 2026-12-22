@@ -17,6 +17,63 @@ class CleanupNonWordVocabularyTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_report_counts_sql_excluded_srs_rows_without_changing_them(): void
+    {
+        Carbon::setTestNow(Carbon::parse("2026-12-22 12:00:00"));
+        try {
+            $user = User::factory()->create(["id" => 8101]);
+            $other = User::factory()->create(["id" => 8102]);
+            $excluded = $this->word($user, "abc123", -1);
+            $future = $this->word($user, "word.dot", -2);
+            $future->next_review = "2027-01-01";
+            $future->save();
+            $this->word($user, "hello", -1);
+            $this->word($user, "123", 2);
+            $this->word($user, "456", 0);
+            $this->word($user, "789", 1);
+            $this->word($user, "123", -1, "spanish");
+            $this->word($other, "123", -1);
+            $before = EncounteredWord::orderBy("id")->get()->toArray();
+
+            $exit = Artisan::call("linguacafe:cleanup-non-word-vocabulary", [
+                "--user-id" => $user->id,
+                "--language" => "english",
+                // The review report must not be narrowed by cleanup selectors.
+                "--token" => ["does-not-exist"],
+                "--report-only-json" => true,
+            ]);
+            $report = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
+            $this->assertSame(0, $exit);
+            $this->assertSame("dry-run", $report["mode"]);
+            $this->assertSame(2, $report["excluded_from_review"]);
+            $this->assertSame(0, $report["selected_candidate_count"]);
+            $this->assertSame($before, EncounteredWord::orderBy("id")->get()->toArray());
+            $this->assertSame(0, EncounteredWord::whereIn("id", [$excluded->id, $future->id])
+                ->validVocabularyToken()->count());
+
+            Artisan::call("linguacafe:cleanup-non-word-vocabulary", ["--report-only-json" => true]);
+            $report = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
+            $this->assertSame(4, $report["excluded_from_review"]);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_report_returns_zero_when_only_valid_srs_words_exist(): void
+    {
+        $user = User::factory()->create(["id" => 8101]);
+        $this->word($user, "hello", -1);
+        $this->word($user, "123", 2);
+        Artisan::call("linguacafe:cleanup-non-word-vocabulary", [
+            "--user-id" => $user->id,
+            "--report-only-json" => true,
+        ]);
+        $report = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(0, $report["excluded_from_review"]);
+        $this->assertSame(0, $report["deleted"]);
+        $this->assertSame(0, $report["quarantined"]);
+    }
+
     public function test_dry_run_reports_invalid_tokens_without_changing_database(): void
     {
         $user = User::factory()->create();

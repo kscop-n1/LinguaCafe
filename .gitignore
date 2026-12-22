@@ -16,7 +16,6 @@ yarn-error.log
 /.vscode
 /public/css/*.css
 /public/js/*.js
-!/public/css/vuetify.min.css
 /public/js/dmak/kanji/*.svg
 /docker/mysql/*
 /tools/django_server/django_server/__pycache__
@@ -26,3 +25,4 @@ yarn-error.log
 /upgrade-audit-output
 /public/fonts/vendor/@mdi/*
 /cache/*
+/log.txt
