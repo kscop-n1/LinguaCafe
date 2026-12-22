@@ -39,7 +39,7 @@
                 <!-- Font size -->
                 <v-row>
                     <v-col cols="12" sm="3" class="d-flex align-center mt-0 mt-md-0 mb-md-5 pb-0 pb-sm-0 pb-md-3">Font size:</v-col>
-                    <v-col class="slider-container d-flex pt-xs-0 pt-sm-0 pt-md-3 align-center">
+                    <v-col class="slider-container d-flex pt-8 pt-sm-3 align-center">
                         <v-slider
                             v-model="settings.fontSize"
                             :ticks="{ 12: 'Small', 30: 'Large' }"
@@ -153,7 +153,7 @@
                 <!-- Hover vocabulary delay -->
                 <v-row>
                     <v-col cols="12" sm="3" class="d-flex align-center mt-0 mt-md-0 mb-md-5 pb-0 pb-sm-0 pb-md-3">Hover vocabulary delay:</v-col>
-                    <v-col class="slider-container d-flex pt-xs-0 pt-sm-0 pt-md-3 align-center">
+                    <v-col class="slider-container d-flex pt-8 pt-sm-3 align-center">
                         <v-slider
                             v-model="settings.vocabularyHoverBoxDelay"
                             :ticks="{ 200: '200ms', 1000: '1000ms' }"
@@ -211,7 +211,7 @@
                         ></v-select>
                     </v-col>
                     <v-col cols="12" md="4" class="switch-container d-flex align-center mt-0 mb-md-5">TTS speed:</v-col>
-                    <v-col cols="12" md="8" class="switch-container d-flex align-center mt-0 pt-3 justify-end">
+                    <v-col cols="12" md="8" class="switch-container d-flex align-center mt-0 pt-8 pt-md-3 justify-end">
                                 <v-slider
                                         v-model="settings.textToSpeechSpeed"
                                         :ticks="{ 0.3: '0.3', 2: '2' }"

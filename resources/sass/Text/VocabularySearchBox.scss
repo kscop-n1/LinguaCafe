@@ -134,3 +134,10 @@
         }
     }
 }
+
+// Chips filled with the theme primary color (loading and no-result states) are
+// black in e-ink, so their icon uses the on-primary color instead of the black text.
+// DarkMode.scss forces the color of every search result title icon, so this rule is forced as well.
+.v-theme--eink .dictionary-title-icon--theme .v-icon {
+    color: rgb(var(--v-theme-on-primary)) !important;
+}

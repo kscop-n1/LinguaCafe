@@ -1,5 +1,33 @@
 import defaultTextThemes from './../textThemes';
 
+// Shipped default levels that were replaced because of inaccessible colors.
+// They are the only differences between the textThemes.js of releases 0.5 up
+// to commit c27263a1 (blob 43763ab9) and the current defaults, so each entry
+// is the current default plus the obsolete values below. A saved level is
+// upgraded only when it equals one of these objects exactly.
+const obsoleteDefaultPatches = {
+    dark: {},
+    eink: {
+        'Level 5 word': { backgroundTransparency: 100 },
+    },
+};
+
+['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5', 'Level 6', 'Level 7'].forEach((level) => {
+    ['word', 'phrase'].forEach((type) => {
+        obsoleteDefaultPatches.dark[`${level} ${type}`] = { textColor: '#333333' };
+    });
+});
+
+const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const hasExactValues = (candidate, expected) => {
+    const candidateKeys = Object.keys(candidate);
+    const expectedKeys = Object.keys(expected);
+
+    return candidateKeys.length === expectedKeys.length
+        && expectedKeys.every((key) => Object.prototype.hasOwnProperty.call(candidate, key) && candidate[key] === expected[key]);
+};
+
 class TextStylingService {
     
     constructor() {
@@ -8,6 +36,41 @@ class TextStylingService {
 
     getDefaultTextStylingSettings() {
         return defaultTextThemes;
+    }
+
+    // Replaces a saved level with the current default only when it equals an
+    // obsolete shipped default exactly (same keys, strictly equal values).
+    // Every other value is returned as it is stored. The input is not mutated,
+    // and normalizing an already normalized object changes nothing.
+    normalizeSavedTextStyling(savedTextStyling) {
+        if (!isPlainObject(savedTextStyling)) {
+            return savedTextStyling;
+        }
+
+        let normalized = savedTextStyling;
+
+        Object.keys(obsoleteDefaultPatches).forEach((theme) => {
+            Object.keys(obsoleteDefaultPatches[theme]).forEach((level) => {
+                const saved = savedTextStyling[theme]?.[level];
+                const currentDefault = defaultTextThemes[theme][level];
+
+                if (!isPlainObject(saved) || !hasExactValues(saved, { ...currentDefault, ...obsoleteDefaultPatches[theme][level] })) {
+                    return;
+                }
+
+                if (normalized === savedTextStyling) {
+                    normalized = { ...savedTextStyling };
+                }
+
+                if (normalized[theme] === savedTextStyling[theme]) {
+                    normalized[theme] = { ...savedTextStyling[theme] };
+                }
+
+                normalized[theme][level] = JSON.parse(JSON.stringify(currentDefault));
+            });
+        });
+
+        return normalized;
     }
 
     getTextStylingSettingsObject(textStylingSettings) {
