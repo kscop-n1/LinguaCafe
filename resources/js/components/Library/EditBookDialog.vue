@@ -178,16 +178,12 @@ import NoBookCoverIcon from '../Icons/NoBookCoverIcon.vue';
                 return valid;
             },
             async save() {
-                // The keyboard path refuses what the disabled Save button refuses.
-                if (this.saving || this.saveResult === 'success') {
-                    return;
-                }
-
                 if (!await this.validateForm()) {
                     return;
                 }
 
-                // Another submit may have started while the validation was pending.
+                // The keyboard path refuses what the disabled Save button refuses,
+                // and another submit may have started while the validation was pending.
                 if (this.saving || this.saveResult === 'success') {
                     return;
                 }
