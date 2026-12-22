@@ -209,8 +209,21 @@
         mounted: function() {
         },
         methods: {
-            save() {
-                if (!this.$refs.userForm.validate()) {
+            async save() {
+                // The keyboard path refuses what the disabled Save button refuses.
+                const form = this.$refs.userForm;
+                if (!form || this.saving) {
+                    return;
+                }
+
+                // VForm.validate() resolves to { valid, errors } in Vuetify 3.
+                const { valid } = await form.validate();
+                if (!valid) {
+                    return;
+                }
+
+                // Another submit may have started while the validation was pending.
+                if (this.saving) {
                     return;
                 }
 

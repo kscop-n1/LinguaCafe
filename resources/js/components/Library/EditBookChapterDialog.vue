@@ -139,13 +139,25 @@
         },
         methods: {
             enterPressed() {
-                if (this.$refs.editChapterForm.validate()) {
-                    this.save();
-                }
+                this.save();
             },
-            save() {
+            async save() {
+                // The keyboard path refuses what the disabled Save button refuses.
+                const form = this.$refs.editChapterForm;
+                if (!form || this.loading || this.saving || this.saveResult === 'success' || this.type !== 'text') {
+                    return;
+                }
+
                 this.saveResult = '';
-                if (!this.$refs.editChapterForm.validate()) {
+
+                // VForm.validate() resolves to { valid, errors } in Vuetify 3.
+                const { valid } = await form.validate();
+                if (!valid) {
+                    return;
+                }
+
+                // Another submit may have started while the validation was pending.
+                if (this.saving) {
                     return;
                 }
 
