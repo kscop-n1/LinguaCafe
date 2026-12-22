@@ -10,6 +10,8 @@ import TextBlockGroup from '@/components/Text/TextBlockGroup.vue';
 import VocabularySearchBox from '@/components/Text/VocabularySearchBox.vue';
 import ReviewSettings from '@/components/Review/ReviewSettings.vue';
 import BookListTable from '@/components/Library/BookListLayout/BookListTable.vue';
+import TextReader from '@/components/TextReader/TextReader.vue';
+import Review from '@/components/Review/Review.vue';
 import vocabularyBox from '@/vuex/VocabularyBox';
 import hoverVocabularyBox from '@/vuex/HoverVocabularyBox';
 
@@ -241,6 +243,7 @@ describe('floating vocabulary box', () => {
                 fontSize: 16,
                 vocabularyBottomSheet: false,
                 vocabularySidebar: false,
+                reserveVocabBoxSpace: true,
                 _text: {
                     words: [{
                         word: 'naranjas', uniqueWordIndex: 0, sentence_index: 0, phrase_ids: [], phraseIndexes: [], subtitleIndex: -1, stage: 2,
@@ -371,6 +374,29 @@ describe('floating vocabulary box', () => {
         expect(wrapper.find('#vocab-box').exists()).toBe(false);
     });
 
+    it('reserves no room and observes nothing for a consumer that does not ask for it', async () => {
+        // the review card does not pass reserveVocabBoxSpace, so its layout keeps the base geometry
+        vi.stubGlobal('innerWidth', 390);
+        mountGroup({ reserveVocabBoxSpace: undefined });
+        await flushPromises();
+        expect(wrapper.vm.$props.reserveVocabBoxSpace).toBe(false);
+
+        const word = document.querySelector('[wordindex="0"]');
+        word.getBoundingClientRect = () => ({ left: 150, right: 200, top: 280, bottom: 300, width: 50, height: 20 });
+        wrapper.vm.selection = [{ wordIndex: 0, word: 'naranjas', uniqueWordIndex: 0, spaceAfter: false }];
+        store.commit('vocabularyBox/setActive', true);
+        await flushPromises();
+        wrapper.vm.updateVocabBoxPosition();
+        await flushPromises();
+
+        // the box is still shown and still fits the narrow area
+        expect(wrapper.find('#vocab-box').exists()).toBe(true);
+        expect(store.state.vocabularyBox.width).toBeLessThanOrEqual(AREA_WIDTH - 16);
+        expect(wrapper.find('.vocab-box-spacer').exists()).toBe(false);
+        expect(wrapper.vm.vocabBoxSpacerHeight).toBe(0);
+        expect(observers.some((observer) => observer.observed.length)).toBe(false);
+    });
+
     it('disconnects the observer when the text is removed', async () => {
         mountGroup();
         await openBox();
@@ -380,5 +406,60 @@ describe('floating vocabulary box', () => {
         wrapper = null;
 
         expect(observer.disconnected).toBe(true);
+    });
+});
+
+describe('floating vocabulary box consumers', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('lets the reader reserve the room below its text, above the finish reading button', async () => {
+        vi.stubGlobal('axios', { post: vi.fn(() => new Promise(() => {})) });
+        const wrapper = mount(TextReader, {
+            global: {
+                mocks: { $route: { params: { chapterId: 1 } }, currentThemeColors: { background: '#ffffff' }, $vuetify: { display: { mdAndUp: true, smAndDown: false, xs: false } } },
+                components: { 'v-card': passthrough, 'v-card-text': passthrough, 'v-card-title': passthrough },
+                stubs: { TextBlockGroup: true, TextReaderSettings: true, TextReaderGlossary: true, TextReaderChapterList: true, TextReaderHotkeyInformationDialog: true },
+            },
+        });
+
+        await wrapper.setData({ chapterId: 1, theme: 'light', finished: false, saving: false, text: { words: [], uniqueWords: [], phrases: [] } });
+        await flushPromises();
+
+        const groups = wrapper.findAllComponents(TextBlockGroup);
+        expect(groups).toHaveLength(1);
+        expect(groups[0].props('reserveVocabBoxSpace')).toBe(true);
+        wrapper.unmount();
+    });
+
+    it('keeps the review card example sentences without the reserved room', async () => {
+        vi.stubGlobal('axios', { post: vi.fn(() => new Promise(() => {})), get: vi.fn(() => new Promise(() => {})) });
+        const wrapper = mount(Review, {
+            global: {
+                plugins: [vuetify()],
+                mocks: { $route: { params: {} }, currentThemeColors: { success: '#4caf50', error: '#ff5252', foreground: '#ffffff' } },
+                stubs: { TextBlockGroup: true, ReviewSettings: true, ReviewHotkeyInformationDialog: true },
+            },
+        });
+
+        const sentence = { id: 1, words: [], phrases: [], uniqueWords: [] };
+        const review = { type: 'word', word: 'naranjas', base_word: '', reading: '', base_word_reading: '', translation: 'oranges' };
+        const groupProps = async (data) => {
+            await wrapper.setData({ finishedReviews: 0, currentReviewIndex: 0, reviews: [review], exampleSentence: sentence, ...data });
+            await flushPromises();
+            return wrapper.findAllComponents(TextBlockGroup).map((group) => group.props('reserveVocabBoxSpace'));
+        };
+
+        const settings = { ...wrapper.vm.settings, reviewSentenceMode: 'interactive-text' };
+        // front of a word card, front of a phrase card, back of a card
+        const front = await groupProps({ settings, revealed: false });
+        const phraseFront = await groupProps({ settings, revealed: false, reviews: [{ ...review, type: 'phrase', words: '["naranjas"]' }] });
+        const back = await groupProps({ settings, revealed: true });
+
+        for (const [state, reserved] of Object.entries({ front, phraseFront, back })) {
+            expect(reserved, state).toEqual([false]);
+        }
+        wrapper.unmount();
     });
 });

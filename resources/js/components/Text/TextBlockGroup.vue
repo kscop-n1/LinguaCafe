@@ -176,6 +176,7 @@
 
         <!-- Keeps the content after the text below the floating vocabulary box -->
         <div
+            v-if="$props.reserveVocabBoxSpace"
             class="vocab-box-spacer"
             aria-hidden="true"
             :style="{ height: vocabBoxSpacerHeight + 'px' }"
@@ -296,6 +297,12 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 type: Boolean,
                 default: true
             },
+            // reserves room below the text for the floating vocabulary box, so that the
+            // content after the text (the finish reading button of the reader) stays below it
+            reserveVocabBoxSpace: {
+                type: Boolean,
+                default: false
+            },
             hotkeysEnabled: {
                 type: Boolean,
                 default: false
@@ -343,14 +350,17 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                     && this.vocabularyBoxActive
                     && (!this.$props.vocabularyBottomSheet || !this.vocabularyBottomSheetVisible);
             },
+            vocabBoxSpacerActive() {
+                return this.$props.reserveVocabBoxSpace && this.floatingVocabularyBoxShown;
+            },
             visibleWords() {
                 return this.words.slice(0, this.renderedWordCount);
             }
         },
         watch: {
-            floatingVocabularyBoxShown(shown) {
+            vocabBoxSpacerActive(active) {
                 this.$nextTick(() => {
-                    if (shown) {
+                    if (active) {
                         this.observeVocabBox();
                     } else {
                         this.stopObservingVocabBox();
@@ -2009,7 +2019,7 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 var spacerElement = this.$el.querySelector('.vocab-box-spacer');
                 var vocabBoxAreaElement = document.getElementsByClassName('vocab-box-area')[0];
 
-                if (!this.floatingVocabularyBoxShown || !vocabBoxElement || !spacerElement || !vocabBoxAreaElement) {
+                if (!this.vocabBoxSpacerActive || !vocabBoxElement || !spacerElement || !vocabBoxAreaElement) {
                     this.vocabBoxSpacerHeight = 0;
                     return;
                 }
