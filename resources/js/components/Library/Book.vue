@@ -133,13 +133,13 @@
                     title="Word count display type"
                 >
                     <v-btn size="small" class="px-1" min-width="40px">
-                        <v-icon size="small">mdi-numeric</v-icon>
+                        <v-icon size="18">mdi-numeric</v-icon>
                     </v-btn>
                     <v-btn size="small" class="px-1" min-width="40px">
                         Mixed
                     </v-btn>
                     <v-btn size="small" class="px-1" min-width="40px">
-                        <v-icon size="small">mdi-percent</v-icon>
+                        <v-icon size="18">mdi-percent</v-icon>
                     </v-btn>
                 </v-btn-toggle>
             </v-card-title>

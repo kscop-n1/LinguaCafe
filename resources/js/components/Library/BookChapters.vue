@@ -92,7 +92,7 @@
                     color="primary"
                     title="Chapter has been finished at least once."
                 >
-                    <v-icon size="small" start>mdi-check</v-icon>
+                    <v-icon size="18" start>mdi-check</v-icon>
                     {{ item.read_count }}x
                 </v-chip>
                 <v-chip
@@ -103,7 +103,7 @@
                     color="grey"
                     title="Chapter has not been finished yet."
                 >
-                    <v-icon size="small" start>mdi-book-open-page-variant</v-icon>
+                    <v-icon size="18" start>mdi-book-open-page-variant</v-icon>
                     No
                 </v-chip>
             </template>
