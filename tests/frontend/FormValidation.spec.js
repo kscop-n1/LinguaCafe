@@ -518,6 +518,28 @@ describe('ChangePasswordDialog', () => {
         expect(wrapper.emitted()).not.toHaveProperty('password-changed');
     });
 
+    it('refuses Enter after a successful change like the disabled button does', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        const wrapper = open();
+        await flushPromises();
+        await type(fields(wrapper)[0], 'longenough1');
+        await type(fields(wrapper)[1], 'longenough1');
+        await saveButton(wrapper).trigger('click');
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('Password changed successfully!');
+        expect(isDisabled(saveButton(wrapper))).toBe(true);
+        // The fields stay enabled after success, so Enter still reaches save().
+        expect(fields(wrapper)[1].attributes('disabled')).toBeUndefined();
+
+        await pressEnter(fields(wrapper)[1], 'keyup');
+        vi.advanceTimersByTime(2000);
+        await flushPromises();
+
+        expect(postsTo('/users/update-password')).toHaveLength(1);
+        expect(wrapper.emitted()['password-changed']).toHaveLength(1);
+    });
+
     it('sends one request when Enter is pressed twice while the change is pending', async () => {
         mockAxios(() => new Promise(() => {}));
         const wrapper = open();
