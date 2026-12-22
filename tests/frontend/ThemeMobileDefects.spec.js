@@ -167,6 +167,17 @@ describe('Library book list table', () => {
         expect(ruleBody(layout, '.v-table')).toContain('width: auto;');
     });
 
+    it('narrows the cell padding on a phone, so that the actions column is not cut off', () => {
+        const scss = read('resources/sass/Library/Books.scss');
+        const layout = scss.slice(scss.indexOf('#books #book-list.table-layout {'));
+        const media = layout.slice(layout.indexOf('@media (max-width: 480px) {'));
+
+        expect(layout).toContain('@media (max-width: 480px) {');
+        const body = ruleBody(media, '.v-table th,\n        .v-table td');
+        expect(body).toContain('padding-left: 8px;');
+        expect(body).toContain('padding-right: 8px;');
+    });
+
     it('renders the data table in the card', () => {
         vi.stubGlobal('axios', { get: vi.fn(() => Promise.resolve({ data: [] })), post: vi.fn(() => Promise.resolve({ data: [] })) });
         const wrapper = mount(BookListTable, {
