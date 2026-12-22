@@ -46,6 +46,10 @@ describe('slider end labels', () => {
                 expect(Object.values(ticks).every((label) => String(label).length > 0), slider.ticks).toBe(true);
                 expect(slider['show-ticks']).toBe('always');
                 expect(slider['tick-labels']).toBeUndefined();
+
+                // A thumb taller than 20px reaches over the end labels when the value sits at an end (measured with 38px: the
+                // thumb covered '200ms' at 390-768px), so every settings slider keeps the 20px thumb the reader settings use.
+                expect(Number(slider['thumb-size']), `${slider.ticks} thumb-size`).toBeLessThanOrEqual(20);
             }
         });
     }

@@ -22,4 +22,13 @@ describe('Home footer links', () => {
         expect(Number(rule.match(/min-height:\s*(\d+)px/)?.[1])).toBeGreaterThanOrEqual(24);
         expect(Number(rule.match(/line-height:\s*(\d+)px/)?.[1])).toBeGreaterThanOrEqual(24);
     });
+
+    it('keeps the last link clear of the bottom navigation while it is shown (below 960px)', () => {
+        const block = css.match(/@media \(max-width:\s*959px\)\s*\{\s*#home\s*\{([^}]*)\}/);
+
+        expect(block, 'a max-width 959px rule for #home').not.toBeNull();
+        expect(block[1]).toMatch(/padding-bottom:\s*calc\(\s*(\d+)px/);
+        expect(Number(block[1].match(/calc\(\s*(\d+)px/)[1])).toBeGreaterThanOrEqual(56);
+        expect(block[1]).toMatch(/!important/);
+    });
 });
