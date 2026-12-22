@@ -76,7 +76,7 @@ const VALUE_RULES = {
 const REMOVED_TAGS = [
     'v-list-item-content', 'v-list-item-group', 'v-list-item-icon', 'v-list-item-avatar', 'v-subheader',
     'v-tabs-items', 'v-tab-item', 'v-expansion-panel-header', 'v-expansion-panel-content', 'v-simple-table',
-    'v-content', 'v-overflow-btn', 'v-tabs-slider', 'v-stepper-items', 'v-stepper-content', 'v-sparkline',
+    'v-content', 'v-overflow-btn', 'v-tabs-slider', 'v-stepper-step', 'v-stepper-items', 'v-stepper-content', 'v-sparkline',
     'v-calendar', 'v-time-picker',
 ];
 

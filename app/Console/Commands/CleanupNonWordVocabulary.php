@@ -60,6 +60,8 @@ class CleanupNonWordVocabulary extends Command
             "selected_tokens" => $selection["tokens"],
             "excluded_tokens" => $selection["excluded_tokens"],
             "allowed_tokens" => $selection["allowed_tokens"],
+            // Informational pre-action total; candidate selectors do not narrow it.
+            "excluded_from_review" => $this->excludedFromReview($userId, $language),
             "scanned" => 0,
             "invalid" => 0,
             "reason_counts" => [],
@@ -197,6 +199,22 @@ class CleanupNonWordVocabulary extends Command
         }
 
         return $this->finish($summary, self::SUCCESS);
+    }
+
+    private function excludedFromReview(?string $userId, ?string $language): int
+    {
+        $query = EncounteredWord::query()
+            ->where("stage", "<", 0)
+            ->whereNot(fn ($query) => $query->validVocabularyToken());
+
+        if ($userId !== null && $userId !== "") {
+            $query->where("user_id", intval($userId));
+        }
+        if ($language !== null && $language !== "") {
+            $query->where("language", $language);
+        }
+
+        return $query->count();
     }
 
     private function finish(array $summary, int $exitCode): int
