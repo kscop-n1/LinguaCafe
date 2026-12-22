@@ -203,8 +203,16 @@
             }
         },
         methods: {
-            validateForm() {
-                this.isFormValid = this.$refs.fontForm.validate();
+            async validateForm() {
+                // VForm.validate() resolves to { valid, errors } in Vuetify 3.
+                const form = this.$refs.fontForm;
+                if (!form) {
+                    return false;
+                }
+
+                const { valid } = await form.validate();
+                this.isFormValid = valid;
+                return valid;
             },
             selectAllChanged(value) {
                 this.languages.forEach((language) => {
@@ -228,8 +236,18 @@
 
                 this.$forceUpdate();
             },
-            uploadFont() {
-                if (this.fontFile === null || this.fontFile === undefined) {
+            async uploadFont() {
+                // The keyboard path refuses what the disabled Upload button refuses.
+                if (this.$props.default || this.saving || this.fontFile === null || this.fontFile === undefined) {
+                    return;
+                }
+
+                if (!await this.validateForm()) {
+                    return;
+                }
+
+                // Another submit may have started while the validation was pending.
+                if (this.saving) {
                     return;
                 }
 
@@ -259,7 +277,20 @@
                     this.saveResult = 'error';
                 });
             },
-            updateFont() {
+            async updateFont() {
+                if (this.$props.default || this.saving) {
+                    return;
+                }
+
+                if (!await this.validateForm()) {
+                    return;
+                }
+
+                // Another submit may have started while the validation was pending.
+                if (this.saving) {
+                    return;
+                }
+
                 // collect selected languages
                 let formDataLanguages = [];
                 this.languages.forEach((value) => {
