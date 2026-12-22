@@ -116,7 +116,7 @@
 
         <!-- Vocabulary popup box -->
         <vocabulary-box
-            v-if="(!$props.vocabularySidebar || !$props.vocabularySidebarFits) && $store.state.vocabularyBox.active && (!$props.vocabularyBottomSheet || !$store.state.vocabularyBox.vocabularyBottomSheetVisible)"
+            v-if="floatingVocabularyBoxShown"
             ref="vocabularyBox"
             :language="$props.language"
             :auto-highlight-words="$props.autoHighlightWords"
@@ -173,6 +173,13 @@
             @deletePhrase="deletePhrase"
             @addSelectedWordToAnki="addSelectedWordToAnki"
         ></vocabulary-side-box>
+
+        <!-- Keeps the content after the text below the floating vocabulary box -->
+        <div
+            class="vocab-box-spacer"
+            aria-hidden="true"
+            :style="{ height: vocabBoxSpacerHeight + 'px' }"
+        ></div>
     </div>
 </template>
 
@@ -218,6 +225,8 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 // vocabulary box
                 selectedPhrase: -1,
                 phraseCurrentlySaving: false,
+                vocabBoxSpacerHeight: 0,
+                vocabBoxResizeObserver: null,
 
                 // text selection
                 phraseLengthLimit: 14,
@@ -329,9 +338,25 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 vocabularyBoxActive: state => state.vocabularyBox.active,
                 vocabularyBottomSheetVisible: state => state.vocabularyBox.vocabularyBottomSheetVisible,
             }),
+            floatingVocabularyBoxShown() {
+                return (!this.$props.vocabularySidebar || !this.$props.vocabularySidebarFits)
+                    && this.vocabularyBoxActive
+                    && (!this.$props.vocabularyBottomSheet || !this.vocabularyBottomSheetVisible);
+            },
             visibleWords() {
                 return this.words.slice(0, this.renderedWordCount);
             }
+        },
+        watch: {
+            floatingVocabularyBoxShown(shown) {
+                this.$nextTick(() => {
+                    if (shown) {
+                        this.observeVocabBox();
+                    } else {
+                        this.stopObservingVocabBox();
+                    }
+                });
+            },
         },
         mounted() {
             this.preProcessWords();
@@ -363,6 +388,8 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
             if (this.renderFrameId !== null) {
                 cancelAnimationFrame(this.renderFrameId);
             }
+
+            this.stopObservingVocabBox();
         },
         methods: {
             renderRemainingWords() {
@@ -1922,9 +1949,10 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
             },
             updateVocabBoxPosition() {
                 var margin = 8;
-                this.$store.commit('vocabularyBox/setWidth', 400);
-                this.$store.commit('vocabularyBox/setVocabularyBottomSheetVisible', (window.innerWidth <= 768));
                 var vocabBoxAreaElement = document.getElementsByClassName('vocab-box-area')[0];
+                var vocabBoxAreaWidth = vocabBoxAreaElement.clientWidth;
+                this.$store.commit('vocabularyBox/setWidth', Math.min(400, vocabBoxAreaWidth - 2 * margin));
+                this.$store.commit('vocabularyBox/setVocabularyBottomSheetVisible', (window.innerWidth <= 768));
                 var vocabBoxArea = vocabBoxAreaElement.getBoundingClientRect();
 
 
@@ -1952,14 +1980,12 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                     selectedWordPositions.right - vocabBoxArea.left - this.$store.state.vocabularyBox.width / 2 - (selectedWordPositions.right - selectedWordPositions.left) / 2
                 );
 
-                if (window.innerWidth  < 440) {
-                    this.$store.commit('vocabularyBox/setPositionLeft', 0);
-                } else if (this.$store.state.vocabularyBox.positionLeft < margin) {
+                if (this.$store.state.vocabularyBox.positionLeft < margin) {
                     this.$store.commit('vocabularyBox/setPositionLeft', margin);
-                } else if (this.$store.state.vocabularyBox.positionLeft > vocabBoxArea.right - vocabBoxArea.left - this.$store.state.vocabularyBox.width - margin) {
+                } else if (this.$store.state.vocabularyBox.positionLeft > vocabBoxAreaWidth - this.$store.state.vocabularyBox.width - margin) {
                     this.$store.commit(
                         'vocabularyBox/setPositionLeft', 
-                        vocabBoxArea.right - vocabBoxArea.left - this.$store.state.vocabularyBox.width - margin
+                        vocabBoxAreaWidth - this.$store.state.vocabularyBox.width - margin
                     );
                 }
 
@@ -1968,7 +1994,56 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                     selectedWordPositions.bottom - vocabBoxArea.top + vocabBoxAreaElement.scrollTop + 25
                 );
 
+                this.$nextTick(() => {
+                    this.updateVocabBoxSpacer();
+                });
+
                 this.scrollToVocabBox();
+            },
+            // Floating vocabulary box is absolutely positioned, so it takes no space in the
+            // document flow. The spacer reserves the room it needs below the text, to keep
+            // the content that follows (for example the finish reading button) uncovered.
+            updateVocabBoxSpacer() {
+                var margin = 8;
+                var vocabBoxElement = this.$el.querySelector('#vocab-box');
+                var spacerElement = this.$el.querySelector('.vocab-box-spacer');
+                var vocabBoxAreaElement = document.getElementsByClassName('vocab-box-area')[0];
+
+                if (!this.floatingVocabularyBoxShown || !vocabBoxElement || !spacerElement || !vocabBoxAreaElement) {
+                    this.vocabBoxSpacerHeight = 0;
+                    return;
+                }
+
+                var spacerTop = spacerElement.getBoundingClientRect().top - vocabBoxAreaElement.getBoundingClientRect().top + vocabBoxAreaElement.scrollTop;
+                var vocabBoxBottom = this.$store.state.vocabularyBox.positionTop + vocabBoxElement.offsetHeight;
+
+                this.vocabBoxSpacerHeight = Math.max(0, Math.ceil(vocabBoxBottom + margin - spacerTop));
+            },
+            observeVocabBox() {
+                this.stopObservingVocabBox();
+
+                var vocabBoxElement = this.$el.querySelector('#vocab-box');
+                if (!vocabBoxElement) {
+                    return;
+                }
+
+                // the height of the box changes when the search results are loaded
+                if (typeof ResizeObserver !== 'undefined') {
+                    this.vocabBoxResizeObserver = new ResizeObserver(() => {
+                        this.updateVocabBoxSpacer();
+                    });
+                    this.vocabBoxResizeObserver.observe(vocabBoxElement);
+                }
+
+                this.updateVocabBoxSpacer();
+            },
+            stopObservingVocabBox() {
+                if (this.vocabBoxResizeObserver) {
+                    this.vocabBoxResizeObserver.disconnect();
+                    this.vocabBoxResizeObserver = null;
+                }
+
+                this.vocabBoxSpacerHeight = 0;
             },
             scrollToVocabBox() {
                 setTimeout(() => {

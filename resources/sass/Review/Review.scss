@@ -447,6 +447,12 @@
         transition: 0s;
     }
 
+    // The badge colors are black in e-ink, so the icon takes the matching
+    // on-success and on-error colors instead of the dark text color.
+    #review-progress-line .v-badge i {
+        color: inherit !important;
+    }
+
     #review-card {
         &.into-the-correct-deck-animation #review-card-content,
         &.draw-new-card-animation #review-card-content,

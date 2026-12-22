@@ -29,6 +29,11 @@
         width: 68px;
         height: 97px;
     }
+
+    // the table has a 16px margin on every side, so a full width table overflows the card
+    .v-table {
+        width: auto;
+    }
 }
 
 // cover only layout
