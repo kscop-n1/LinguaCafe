@@ -171,9 +171,20 @@
         mounted: function() {
         },
         methods: {
-            importFromCsv() {
-                // validate                
-                if (!this.$refs.importFile.validate()) {
+            async importFromCsv() {
+                const fileInput = this.$refs.importFile;
+                if (!fileInput) {
+                    return;
+                }
+
+                // VFileInput.validate() resolves to a list of error messages in Vuetify 3.
+                const errors = await fileInput.validate();
+                if (errors.length) {
+                    return;
+                }
+
+                // Another import may have started while the validation was pending.
+                if (this.loading) {
                     return;
                 }
 

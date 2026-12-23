@@ -158,14 +158,11 @@ import NoBookCoverIcon from '../Icons/NoBookCoverIcon.vue';
         },
         methods: {
             enterPressed() {
-                if (this.$refs.bookForm.validate()) {
-                    this.save();
-                }
+                this.save();
             },
             uploadImageButton() {
-                this.$nextTick(() => {
-                    this.$refs.image.$refs.input.click();
-                });
+                // Vuetify 3 does not expose the native input as $refs.input.
+                this.$refs.image.$el.querySelector('input[type="file"]').click();
             },
             imageChanged(event) {
                 this.editImage = true;
@@ -174,12 +171,20 @@ import NoBookCoverIcon from '../Icons/NoBookCoverIcon.vue';
                     this.editImage = false;
                 }
             },
-            validateForm() {
-                this.isFormValid = this.$refs.bookForm.validate();
+            async validateForm() {
+                // VForm.validate() resolves to { valid, errors } in Vuetify 3.
+                const { valid } = await this.$refs.bookForm.validate();
+                this.isFormValid = valid;
+                return valid;
             },
-            save() {
-                if (!this.$refs.bookForm.validate()) {
-                    this.isFormValid = false;
+            async save() {
+                if (!await this.validateForm()) {
+                    return;
+                }
+
+                // The keyboard path refuses what the disabled Save button refuses,
+                // and another submit may have started while the validation was pending.
+                if (this.saving || this.saveResult === 'success') {
                     return;
                 }
 
@@ -199,10 +204,7 @@ import NoBookCoverIcon from '../Icons/NoBookCoverIcon.vue';
                     form.set('bookCover', this.image);
                 }
 
-                axios.post(url, form).catch((e) => {
-                    this.saveResult = 'error';
-                    this.saving = false;
-                }).then((response) => {
+                axios.post(url, form).then((response) => {
                     this.saving = false;
                     if (response.status === 200) {
                         this.saveResult = 'success';
@@ -214,6 +216,9 @@ import NoBookCoverIcon from '../Icons/NoBookCoverIcon.vue';
                     } else {
                         this.saveResult = 'error';
                     }
+                }).catch((e) => {
+                    this.saveResult = 'error';
+                    this.saving = false;
                 });
             },
             close() {
