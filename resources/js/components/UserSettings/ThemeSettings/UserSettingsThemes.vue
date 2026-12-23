@@ -78,11 +78,10 @@
                             <v-text-field
                                 class="my-2"
                                 v-model="color.hex"
-                                ref="colorHex"
                                 variant="filled"
                                 rounded
                                 density="compact"
-                                hide-details
+                                hide-details="auto"
                                 maxlength="7"
                                 :rules="[rules.hex]"
                                 @keyup="hexValueChanged(index)"
@@ -288,17 +287,14 @@ import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
                 }
             },
             hexValueChanged(index) {
-                if (!this.$refs.colorHex[index].validate()) {
+                // Vuetify 3 validators are asynchronous, so the same rule that the
+                // field uses is applied synchronously before the value is accepted.
+                var colors = this.selectedTheme == 'light' ? this.lightTheme : this.selectedTheme == 'eink' ? this.einkTheme : this.darkTheme;
+                if (this.rules.hex(colors[index].hex) !== true) {
                     return;
                 }
 
-                if (this.selectedTheme == 'light') {
-                    this.lightTheme[index].value = this.lightTheme[index].hex;
-                } else if (this.selectedTheme == 'eink') {
-                    this.einkTheme[index].value = this.einkTheme[index].hex;
-                } else {
-                    this.darkTheme[index].value = this.darkTheme[index].hex;
-                }
+                colors[index].value = colors[index].hex;
             },
             resetColor(index) {
                 var name = this.selectedTheme === 'light' ? this.lightTheme[index].name : this.selectedTheme === 'eink' ? this.einkTheme[index].name : this.darkTheme[index].name;
@@ -316,6 +312,11 @@ import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
                 }
             },
             save() {
+                // The keyboard path refuses what the disabled Save button refuses.
+                if (this.saving || !this.isFormValid) {
+                    return;
+                }
+
                 this.saving = true;
                 var colorSettings = {
                     textStyling: this.textStyling,

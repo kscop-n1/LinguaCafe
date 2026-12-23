@@ -203,8 +203,20 @@
             }
         },
         methods: {
-            validateForm() {
-                this.isFormValid = this.$refs.fontForm.validate();
+            async validateForm() {
+                // The file input emits update:model-value before the parent model changes;
+                // validate after the render so the rules see the new value.
+                await this.$nextTick();
+
+                // VForm.validate() resolves to { valid, errors } in Vuetify 3.
+                const form = this.$refs.fontForm;
+                if (!form) {
+                    return false;
+                }
+
+                const { valid } = await form.validate();
+                this.isFormValid = valid;
+                return valid;
             },
             selectAllChanged(value) {
                 this.languages.forEach((language) => {
@@ -228,8 +240,18 @@
 
                 this.$forceUpdate();
             },
-            uploadFont() {
-                if (this.fontFile === null || this.fontFile === undefined) {
+            async uploadFont() {
+                // The keyboard path refuses what the disabled Upload button refuses.
+                if (this.$props.default || this.fontFile === null || this.fontFile === undefined) {
+                    return;
+                }
+
+                if (!await this.validateForm()) {
+                    return;
+                }
+
+                // Another submit may have started while the validation was pending.
+                if (this.saving) {
                     return;
                 }
 
@@ -259,7 +281,20 @@
                     this.saveResult = 'error';
                 });
             },
-            updateFont() {
+            async updateFont() {
+                if (this.$props.default) {
+                    return;
+                }
+
+                if (!await this.validateForm()) {
+                    return;
+                }
+
+                // Another submit may have started while the validation was pending.
+                if (this.saving) {
+                    return;
+                }
+
                 // collect selected languages
                 let formDataLanguages = [];
                 this.languages.forEach((value) => {

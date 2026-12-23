@@ -1,5 +1,5 @@
 <template>
-    <v-dialog :model-value="dialogValue" @update:model-value="updateValue" persistent max-width="600px" height="300px">
+    <v-dialog :model-value="dialogValue" @update:model-value="updateValue" persistent max-width="600px">
         <v-card class="rounded-lg">
             <v-card-title>
                 <v-icon class="mr-2">mdi-lock-reset</v-icon>Change password
@@ -12,38 +12,36 @@
             <!-- Change password form -->
             <v-card-text class="pt-4 pb-6">
                 <v-form v-model="isFormValid" ref="userForm">
-                    <template>
-                        <!-- Password -->
-                        <label class="font-weight-bold">New password</label>
-                        <v-text-field
-                            v-model="password"
-                            type="password"
-                            variant="filled"
-                            density="compact"
-                            rounded
-                            placeholder="Password"
-                            maxlength="32"
-                            style="overflow: hidden;"
-                            :rules="[rules.password]"
-                            :disabled="saving"
-                            @keyup.enter="save"
-                        ></v-text-field>
+                    <!-- Password -->
+                    <label class="font-weight-bold">New password</label>
+                    <v-text-field
+                        v-model="password"
+                        type="password"
+                        variant="filled"
+                        density="compact"
+                        rounded
+                        placeholder="Password"
+                        maxlength="32"
+                        style="overflow: hidden;"
+                        :rules="[rules.password]"
+                        :disabled="saving"
+                        @keyup.enter="save"
+                    ></v-text-field>
 
-                        <!-- Password confirmation -->
-                        <label class="font-weight-bold">Confirm new password</label>
-                        <v-text-field
-                            v-model="passwordConfirmation"
-                            type="password"
-                            variant="filled"
-                            density="compact"
-                            rounded
-                            placeholder="Confirm password"
-                            maxlength="32"
-                            :rules="[rules.passwordMatch]"
-                            :disabled="saving"
-                            @keyup.enter="save"
-                        ></v-text-field>
-                    </template>
+                    <!-- Password confirmation -->
+                    <label class="font-weight-bold">Confirm new password</label>
+                    <v-text-field
+                        v-model="passwordConfirmation"
+                        type="password"
+                        variant="filled"
+                        density="compact"
+                        rounded
+                        placeholder="Confirm password"
+                        maxlength="32"
+                        :rules="[rules.passwordMatch]"
+                        :disabled="saving"
+                        @keyup.enter="save"
+                    ></v-text-field>
                 </v-form>
                 
                 <v-alert
@@ -119,8 +117,21 @@
         mounted: function() {
         },
         methods: {
-            save() {
-                if (!this.$refs.userForm.validate()) {
+            async save() {
+                const form = this.$refs.userForm;
+                if (!form) {
+                    return;
+                }
+
+                // VForm.validate() resolves to { valid, errors } in Vuetify 3.
+                const { valid } = await form.validate();
+                if (!valid) {
+                    return;
+                }
+
+                // The keyboard path refuses what the disabled Save button refuses,
+                // and another submit may have started while the validation was pending.
+                if (this.saving || this.saveResult === 'success') {
                     return;
                 }
 
