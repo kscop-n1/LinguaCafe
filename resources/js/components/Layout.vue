@@ -301,7 +301,7 @@
 
                 if (this.$props.themeSettings?.vuetifyThemes) {
                     this.$store.commit('shared/setVuetifyThemeSettings', this.$props.themeSettings.vuetifyThemes)
-                    this.$store.commit('shared/setTextStylingSettings', this.$props.themeSettings.textStyling)
+                    this.$store.commit('shared/setTextStylingSettings', TextStylingService.normalizeSavedTextStyling(this.$props.themeSettings.textStyling))
                 }
 
                 ThemeService.setDefaultVuetifyTheme(this.$vuetify);
