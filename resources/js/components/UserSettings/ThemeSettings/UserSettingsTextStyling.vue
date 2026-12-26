@@ -670,7 +670,7 @@ import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
 
                 axios.post('/settings/user/get', {settingNames: ['textStyling']}).then((response) => {
                     if (response.data.textStyling) {
-                        this.textStyling = response.data.textStyling
+                        this.textStyling = TextStylingService.normalizeSavedTextStyling(response.data.textStyling)
                     }
                     
                     this.updateSampleTextStyling()

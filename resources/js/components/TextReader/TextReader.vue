@@ -103,6 +103,7 @@
                         :show-subtitle-timestamps="settings.showSubtitleTimestamps"
                         :space-between-subtitles="settings.spaceBetweenSubtitles"
                         :vocabulary-sidebar-fits="vocabularySidebarFits"
+                        :reserve-vocab-box-space="true"
                         :hotkeys-enabled="true"
                         @increase-font-size="increaseFontSize"
                         @decrease-font-size="decreaseFontSize"

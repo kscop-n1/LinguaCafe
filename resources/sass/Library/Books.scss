@@ -29,6 +29,20 @@
         width: 68px;
         height: 97px;
     }
+
+    // the table has a 16px margin on every side, so a full width table overflows the card
+    .v-table {
+        width: auto;
+    }
+
+    // below 480px the columns need 29px more than the card has at 390px, which cuts off the actions column
+    @media (max-width: 480px) {
+        .v-table th,
+        .v-table td {
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+    }
 }
 
 // cover only layout
