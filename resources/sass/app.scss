@@ -674,8 +674,16 @@ main {
     height: 100%;
 }
 
-body {
-    overflow: auto;
+// The root element owns the page scroll, as Vuetify 3 expects. A scrolling body is read as a
+// scroll parent, which moves menus out of the window; the dialog scroll lock also needs the root.
+html {
+    overflow-y: auto;
+}
+
+// A dialog's scroll lock fixes the scrolled root in place. Keep its scrollbar gutter while locked, so
+// the page does not shift sideways by the scrollbar width; Vuetify only pads non-root elements.
+html.v-overlay-scroll-blocked {
+    overflow-y: scroll;
 }
 
 ::-webkit-scrollbar {
