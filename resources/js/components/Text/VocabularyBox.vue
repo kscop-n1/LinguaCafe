@@ -9,12 +9,13 @@
         :style="{
             'top': positionTop + 'px', 
             'left': positionLeft + 'px',
-            'width': width + 'px'
+            'width': width + 'px',
+            ...(maxHeight !== null ? { 'max-height': maxHeight + 'px' } : {})
         }"
         @mouseup.stop=";"
     >   
         <!-- Vocab box content -->
-        <div class="vocab-box-content pa-4 pb-1">
+        <div :class="['vocab-box-content', 'pa-4', 'pb-1', { 'vocab-box-content-scroll': maxHeight !== null }]">
             <v-window v-model="tab">
                 <!-- Word info page -->
                 <v-window-item :value="0">
@@ -299,6 +300,11 @@ import VocabularySearchBox from './VocabularySearchBox.vue';
             language: String,
             anyApiDictionaryEnabled: Boolean,
             textToSpeechAvailable: Boolean,
+            // height limit set by the consumer that keeps the box clear of other elements
+            maxHeight: {
+                type: Number,
+                default: null
+            },
         },
         computed: mapState({
             active: state => state.vocabularyBox.active,
