@@ -41,7 +41,7 @@
                     ></v-text-field>
 
                     <!-- Source language -->
-                    <template>
+                    <div>
                         <label class="font-weight-bold">
                             Source language
                             
@@ -68,13 +68,15 @@
                             variant="filled"
                             rounded
                         >
-                            <template v-slot:selection="{ item, index }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:selection="{ item }">
+                                <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                <span class="text-capitalize">{{ item.raw.name }}</span>
                             </template>
-                            <template v-slot:item="{ item }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:item="{ item, props }">
+                                <v-list-item v-bind="props">
+                                    <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                    <span class="text-capitalize">{{ item.raw.name }}</span>
+                                </v-list-item>
                             </template>
                         </v-select>
 
@@ -90,16 +92,18 @@
                             rounded
                             :disabled="dictionary.database_table_name === 'API' || dictionary.name === 'JMDict'"
                         >
-                            <template v-slot:selection="{ item, index }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:selection="{ item }">
+                                <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                <span class="text-capitalize">{{ item.raw.name }}</span>
                             </template>
-                            <template v-slot:item="{ item }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:item="{ item, props }">
+                                <v-list-item v-bind="props">
+                                    <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                    <span class="text-capitalize">{{ item.raw.name }}</span>
+                                </v-list-item>
                             </template>
                         </v-select>
-                    </template>
+                    </div>
 
                     <!-- Target DeepL language -->
                     <template v-if="dictionary.database_table_name === 'API' && dictionary.name.includes('DeepL')">
