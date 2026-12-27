@@ -9,7 +9,9 @@ import { pathToFileURL } from 'node:url';
 // Vuetify 3 reads a scrolling <body> as a scroll parent of every menu and select. On a scrolled
 // page it then clamps the menu to a box that moved up with the scroll, so the menu opens above
 // the window. The <html> element has to own the page scroll instead; that also keeps Vuetify's
-// dialog scroll lock (html.v-overlay-scroll-blocked) working.
+// dialog scroll lock (html.v-overlay-scroll-blocked) working. While that lock holds, the root keeps
+// its scrollbar gutter (`overflow-y: scroll`): Vuetify pads only non-root elements for the missing
+// scrollbar, so an `auto` root would shift the page sideways by the scrollbar width.
 //
 // jsdom ignores the `overflow` shorthand, so `body { overflow: auto }` would read as `visible`
 // there and the guard would pass on the broken base. This reads the compiled stylesheet instead.
@@ -20,6 +22,9 @@ const compile = (scss) => sass.compileString(scss, {
     url: pathToFileURL(appScss),
     loadPaths: [path.dirname(appScss)],
 }).css;
+
+// Vuetify's dialog scroll lock class
+const BLOCKED = '.v-overlay-scroll-blocked';
 
 // a selector whose last compound is exactly the element (class, attribute or pseudo suffixes count)
 const targetOf = (selector) => {
@@ -32,12 +37,14 @@ const targetOf = (selector) => {
 function verticalOverflow(css) {
     const found = [];
     postcss.parse(css).walkDecls(/^overflow(-y)?$/, (decl) => {
+        const { important } = decl;
         const values = decl.value.replace(/\s*!important$/, '').trim().split(/\s+/);
         const y = decl.prop === 'overflow-y' ? values[0] : (values[1] ?? values[0]);
         decl.parent.selectors?.forEach((selector) => {
             const target = targetOf(selector);
             if (target) {
-                found.push({ target, selector: selector.trim(), y, prop: decl.prop });
+                const blocked = target === 'html' && selector.includes(BLOCKED);
+                found.push({ target, selector: selector.trim(), y, prop: decl.prop, important, blocked });
             }
         });
     });
@@ -53,10 +60,20 @@ function problems(css) {
         .filter((rule) => rule.target !== 'html' && rule.y !== 'visible')
         .forEach((rule) => result.push(`${rule.selector} sets overflow-y: ${rule.y}`));
 
-    const html = found.filter((rule) => rule.target === 'html');
+    const html = found.filter((rule) => rule.target === 'html' && !rule.blocked);
     const last = html[html.length - 1];
     if (!last || !['auto', 'scroll'].includes(last.y)) {
         result.push(`html does not end with a scrolling overflow-y (last: ${last ? last.y : 'none'})`);
+    }
+
+    // the locked root: html.v-overlay-scroll-blocked is more specific than html, so it wins unless
+    // a plain html rule is !important
+    const lockedRules = found.filter((rule) => rule.blocked);
+    const locked = lockedRules[lockedRules.length - 1];
+    if (!locked || locked.y !== 'scroll') {
+        result.push(`html${BLOCKED} does not keep its scrollbar gutter (last: ${locked ? locked.y : 'none'})`);
+    } else if (last && last.important) {
+        result.push(`${last.selector} sets overflow-y: ${last.y} !important over html${BLOCKED}`);
     }
 
     return result;
@@ -69,17 +86,22 @@ describe('root-owned page scroll', () => {
         expect(problems(css)).toEqual([]);
     });
 
-    it('reads the shared visible block and the html scroller after it', () => {
+    it('reads the shared visible block, the html scroller and the locked gutter after it', () => {
         const found = verticalOverflow(css);
 
         // the shared `html, body, div#app` block still sets visible on all three
         expect(found.filter((rule) => rule.y === 'visible').map((rule) => rule.target).sort())
             .toEqual(['#app', 'body', 'html']);
-        expect(found.filter((rule) => rule.target === 'html').map((rule) => rule.y)).toEqual(['visible', 'auto']);
+        expect(found.filter((rule) => rule.target === 'html').map((rule) => [rule.selector, rule.y])).toEqual([
+            ['html', 'visible'],
+            ['html', 'auto'],
+            [`html${BLOCKED}`, 'scroll'],
+        ]);
     });
 
     // each mutation of the source must trip the guard, alone
     const htmlRule = /\nhtml \{\n\s*overflow-y: auto;\n\}\n/;
+    const lockedRule = /\nhtml\.v-overlay-scroll-blocked \{\n\s*overflow-y: scroll;\n\}\n/;
     const mutations = {
         'body scrolls again with the shorthand': (scss) => scss.replace(
             htmlRule,
@@ -91,6 +113,13 @@ describe('root-owned page scroll', () => {
         '#app scrolls': (scss) => `${scss}\ndiv#app { overflow-y: auto; }\n`,
         'html loses its scroller': (scss) => scss.replace(htmlRule, '\n'),
         'html is hidden again inside a media query': (scss) => `${scss}\n@media (max-width: 959px) { html { overflow-y: hidden; } }\n`,
+        'the locked root loses its gutter rule': (scss) => scss.replace(lockedRule, '\n'),
+        'the locked root gutter becomes auto': (scss) => scss.replace(
+            lockedRule,
+            '\nhtml.v-overlay-scroll-blocked {\n    overflow-y: auto;\n}\n',
+        ),
+        'a later rule hides the locked root': (scss) => `${scss}\nhtml.v-overlay-scroll-blocked { overflow: hidden; }\n`,
+        'a plain html scroller is forced over the lock': (scss) => `${scss}\nhtml { overflow-y: auto !important; }\n`,
     };
 
     Object.entries(mutations).forEach(([name, mutate]) => {
