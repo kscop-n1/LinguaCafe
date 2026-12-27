@@ -136,18 +136,25 @@
                             v-model="dictionary.target_language"
                             :items="supportedDeeplTargetLanguages"
                             item-value="name"
+                            item-title="name"
                             placeholder="Language"
                             density="compact"
                             variant="filled"
                             rounded
                         >
-                            <template v-slot:selection="{ item, index }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:selection="{ item }">
+                                <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                <span class="text-capitalize">{{ item.raw.name }}</span>
                             </template>
-                            <template v-slot:item="{ item }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:item="{ item, props }">
+                                <v-list-item v-bind="props">
+                                    <template v-slot:prepend>
+                                        <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                    </template>
+                                    <template v-slot:title>
+                                        <span class="text-capitalize">{{ item.raw.name }}</span>
+                                    </template>
+                                </v-list-item>
                             </template>
                         </v-select>
                     </template>
@@ -168,13 +175,19 @@
                             variant="filled"
                             rounded
                         >
-                            <template v-slot:selection="{ item, index }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:selection="{ item }">
+                                <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                <span class="text-capitalize">{{ item.raw.name }}</span>
                             </template>
-                            <template v-slot:item="{ item }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:item="{ item, props }">
+                                <v-list-item v-bind="props">
+                                    <template v-slot:prepend>
+                                        <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                    </template>
+                                    <template v-slot:title>
+                                        <span class="text-capitalize">{{ item.raw.name }}</span>
+                                    </template>
+                                </v-list-item>
                             </template>
                         </v-select>
                     </template>
@@ -201,18 +214,25 @@
                             v-model="dictionary.target_language"
                             :items="supportedTargetLanguages"
                             item-value="name"
+                            item-title="name"
                             placeholder="Language"
                             density="compact"
                             variant="filled"
                             rounded
                         >
-                            <template v-slot:selection="{ item, index }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:selection="{ item }">
+                                <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                <span class="text-capitalize">{{ item.raw.name }}</span>
                             </template>
-                            <template v-slot:item="{ item }">
-                                <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                                <span class="text-capitalize">{{ item.name }}</span>
+                            <template v-slot:item="{ item, props }">
+                                <v-list-item v-bind="props">
+                                    <template v-slot:prepend>
+                                        <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                    </template>
+                                    <template v-slot:title>
+                                        <span class="text-capitalize">{{ item.raw.name }}</span>
+                                    </template>
+                                </v-list-item>
                             </template>
                         </v-select>
                     </template>
@@ -248,6 +268,17 @@
                         v-model="dictionary.enabled" 
                     ></v-switch>
                 </template>
+
+                <!-- Error message -->
+                <v-alert
+                    v-if="saveResult === 'error'"
+                    class="rounded-lg mt-2"
+                    color="error"
+                    type="error"
+                    border="start"
+                >
+                    An error has occurred while saving the dictionary.
+                </v-alert>
 
                 <!-- Success message -->
                 <v-alert
