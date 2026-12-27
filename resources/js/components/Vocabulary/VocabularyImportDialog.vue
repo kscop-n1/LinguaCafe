@@ -27,7 +27,7 @@
                     </v-alert>
 
                     <!-- Csv file -->
-                    <label class="font-weight-bold">Subtitle file</label>
+                    <label class="font-weight-bold">CSV file</label>
                     <v-file-input
                         v-model="importFile"
                         variant="filled"
@@ -159,7 +159,7 @@
                         
                         if (extension !== 'csv') {
                             this.importFileValid = false;
-                            return 'The selected file must a .csv file.';
+                            return 'The selected file must be a .csv file.';
                         }
 
                         this.importFileValid = true;

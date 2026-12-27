@@ -354,7 +354,7 @@ describe('VocabularyImportDialog', () => {
         expect(messages(wrapper)).toContain('You must select a file.');
 
         await chooseFile(fileInput(wrapper), file('words.txt'));
-        expect(messages(wrapper)).toContain('The selected file must a .csv file.');
+        expect(messages(wrapper)).toContain('The selected file must be a .csv file.');
         expect(isDisabled(buttonByText(wrapper, 'Import'))).toBe(true);
         await wrapper.vm.importFromCsv();
         await flushPromises();
@@ -742,7 +742,7 @@ describe('AdminEditFontTypeDialog', () => {
         await wrapper.vm.uploadFont();
 
         await chooseFile(wrapper.find('input[type="file"]'), file('bad.txt'));
-        expect(messages(wrapper)).toContain('The selected file must a font file(.otf, .ttf, .woff, .woff2).');
+        expect(messages(wrapper)).toContain('The selected file must be a font file (.otf, .ttf, .woff, .woff2).');
         expect(isDisabled(buttonByText(wrapper, 'Upload'))).toBe(true);
         await wrapper.vm.uploadFont();
 

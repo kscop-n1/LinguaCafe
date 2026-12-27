@@ -179,7 +179,7 @@
                         let extension = value.name.split('.');
                         extension = extension[extension.length - 1];
                         if (!["otf", "ttf", "woff", "woff2"].includes(extension)) {
-                            return 'The selected file must a font file(.otf, .ttf, .woff, .woff2).';
+                            return 'The selected file must be a font file (.otf, .ttf, .woff, .woff2).';
                         }
 
                         return true;

@@ -1106,3 +1106,37 @@ div.v-data-table {
 .admin-settings-tabs .v-tab.v-tab--selected .v-tab__slider {
     background-color: rgb(var(--v-theme-on-primary)) !important;
 }
+
+
+// Form message colours (semantic validation tokens, `r, g, b` like Vuetify's own variables).
+// Scoped per theme class so users' saved theme colours are not involved.
+// Each value reaches 4.5:1 on every surface a message can sit on in that theme.
+.v-theme--light {
+    --lc-validation-error: 198, 40, 40;
+    --lc-validation-hint: 85, 85, 85;
+}
+
+.v-theme--dark {
+    --lc-validation-error: 255, 138, 142;
+    --lc-validation-hint: 183, 181, 190;
+}
+
+.v-theme--eink {
+    --lc-validation-error: 0, 0, 0;
+    --lc-validation-hint: 0, 0, 0;
+}
+
+// Hints and counters: full opacity, so the token colour is what is measured.
+// Disabled inputs are left out on purpose: they keep their dimmed appearance.
+.v-input:not(.v-input--disabled) .v-input__details .v-messages,
+.v-input:not(.v-input--disabled) .v-input__details .v-counter {
+    color: rgb(var(--lc-validation-hint));
+    opacity: 1;
+}
+
+// Error messages (never on a disabled input). Targets the message element itself
+// so no inherited colour or parent override can win.
+.v-input--error:not(.v-input--disabled) .v-input__details .v-messages,
+.v-input--error:not(.v-input--disabled) .v-input__details .v-messages .v-messages__message {
+    color: rgb(var(--lc-validation-error));
+}
