@@ -27,11 +27,6 @@ const dialogStub = defineComponent({
     render() { return h('div', { class: 'dialog-stub' }, this.$slots.default?.()); },
 });
 
-// Menus (help popups, colour picker) are not under test; keep only their activator.
-const menuStub = defineComponent({
-    render() { return h('span', this.$slots.activator?.({ props: {} })); },
-});
-
 let stored;
 let post;
 let saved;
@@ -42,7 +37,7 @@ function mockAxios(postHandler) {
         '/config/get/linguacafe.languages.supported_languages': ['German', 'French', 'Spanish'],
         '/config/get/linguacafe.languages.supported_target_languages': ['English'],
         '/config/get/linguacafe.languages.deepl_supported_target_languages': ['English'],
-        '/config/get/linguacafe.languages.my_memory_supported_target_languages': { English: 'en' },
+        '/config/get/linguacafe.languages.my_memory_supported_target_languages': { English: 'en', German: 'de', French: 'fr' },
     };
     post = vi.fn((url, data) => postHandler(url, data));
     globalThis.axios = {
@@ -63,7 +58,7 @@ async function open() {
         global: {
             plugins: [createVuetify({ components, directives })],
             mixins: [appMixin],
-            stubs: { VDialog: dialogStub, VMenu: menuStub },
+            stubs: { VDialog: dialogStub },
         },
     });
     wrappers.push(wrapper);
@@ -72,6 +67,14 @@ async function open() {
 }
 
 const sourceSelect = (wrapper) => wrapper.findAllComponents(components.VSelect)[0];
+
+// Opens the select's real menu and returns its option rows (the menu is teleported to the body).
+async function openMenu(wrapper) {
+    await sourceSelect(wrapper).find('.v-field').trigger('mousedown');
+    await flushPromises();
+    return [...document.body.querySelectorAll('.v-overlay-container .v-list-item')];
+}
+const optionText = (option) => option.textContent.replace(/\s+/g, ' ').trim();
 const save = (wrapper) => wrapper.findAllComponents(components.VBtn).find((button) => button.text().includes('Save'));
 
 afterEach(() => {
@@ -113,7 +116,8 @@ describe('edit dictionary dialog: source language field', () => {
         });
         const wrapper = await open();
 
-        sourceSelect(wrapper).vm.$emit('update:modelValue', 'french');
+        const options = await openMenu(wrapper);
+        options[1].click();
         await flushPromises();
         expect(sourceSelect(wrapper).props('modelValue')).toBe('french');
 
@@ -133,7 +137,8 @@ describe('edit dictionary dialog: source language field', () => {
         mockAxios(() => Promise.reject({ response: { status: 500, data: {} } }));
         const wrapper = await open();
 
-        sourceSelect(wrapper).vm.$emit('update:modelValue', 'spanish');
+        const options = await openMenu(wrapper);
+        options[2].click();
         await flushPromises();
         await save(wrapper).trigger('click');
         await flushPromises();
@@ -143,6 +148,44 @@ describe('edit dictionary dialog: source language field', () => {
         expect(sourceSelect(wrapper).props('modelValue')).toBe('spanish');
         expect(save(wrapper).attributes('disabled')).toBeUndefined();
     });
+
+    for (const type of ['offline', 'my_memory']) {
+        it(`lists each language once with its flag in the open ${type} menu, and clicking an option selects and saves it`, async () => {
+            stored = { ...baseDictionary, type, database_table_name: type === 'my_memory' ? 'API' : 'dict_duden', name: type === 'my_memory' ? 'MyMemory' : 'Duden' };
+            mockAxios((url, data) => {
+                stored = { ...data };
+                return Promise.resolve({ status: 200, data: {} });
+            });
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            const wrapper = await open();
+
+            const options = await openMenu(wrapper);
+            const names = type === 'my_memory' ? ['english', 'german', 'french'] : ['german', 'french', 'spanish'];
+            // exactly one name per option (not duplicated, not a serialised object), plus one flag each
+            expect(options.map(optionText)).toEqual(names);
+            options.forEach((option, index) => {
+                expect(option.querySelectorAll('img')).toHaveLength(1);
+                expect(option.querySelector('img').getAttribute('src')).toBe('/images/flags/' + names[index] + '.png');
+                // the name is shown capitalised by CSS (text-capitalize), in one element
+                expect(option.querySelectorAll('.text-capitalize')).toHaveLength(1);
+                expect(option.querySelector('.text-capitalize').textContent.trim()).toBe(names[index]);
+            });
+            expect(warn.mock.calls.filter((call) => String(call[0]).includes('Invalid prop'))).toEqual([]);
+            // the select's own input value is the language name, not "[object Object]"
+            expect(sourceSelect(wrapper).find('input').element.value).toBe('german');
+
+            // a real click on an option selects it
+            options[2].click();
+            await flushPromises();
+            expect(sourceSelect(wrapper).props('modelValue')).toBe(names[2]);
+
+            await save(wrapper).trigger('click');
+            await flushPromises();
+            expect(post.mock.calls[0][0]).toBe('/dictionaries/update');
+            expect(post.mock.calls[0][1]).toMatchObject({ id: 5, source_language: names[2] });
+            warn.mockRestore();
+        });
+    }
 
     it('is locked for the JMDict dictionary', async () => {
         stored = { ...baseDictionary, name: 'JMDict', source_language: 'japanese' };

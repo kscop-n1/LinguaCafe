@@ -74,8 +74,12 @@
                             </template>
                             <template v-slot:item="{ item, props }">
                                 <v-list-item v-bind="props">
-                                    <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
-                                    <span class="text-capitalize">{{ item.raw.name }}</span>
+                                    <template v-slot:prepend>
+                                        <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                    </template>
+                                    <template v-slot:title>
+                                        <span class="text-capitalize">{{ item.raw.name }}</span>
+                                    </template>
                                 </v-list-item>
                             </template>
                         </v-select>
@@ -86,6 +90,7 @@
                             v-model="dictionary.source_language"
                             :items="supportedSourceLanguages"
                             item-value="name"
+                            item-title="name"
                             placeholder="Language"
                             density="compact"
                             variant="filled"
@@ -98,8 +103,12 @@
                             </template>
                             <template v-slot:item="{ item, props }">
                                 <v-list-item v-bind="props">
-                                    <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
-                                    <span class="text-capitalize">{{ item.raw.name }}</span>
+                                    <template v-slot:prepend>
+                                        <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                    </template>
+                                    <template v-slot:title>
+                                        <span class="text-capitalize">{{ item.raw.name }}</span>
+                                    </template>
                                 </v-list-item>
                             </template>
                         </v-select>
