@@ -680,6 +680,12 @@ html {
     overflow-y: auto;
 }
 
+// A dialog's scroll lock fixes the scrolled root in place. Keep its scrollbar gutter while locked, so
+// the page does not shift sideways by the scrollbar width; Vuetify only pads non-root elements.
+html.v-overlay-scroll-blocked {
+    overflow-y: scroll;
+}
+
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
