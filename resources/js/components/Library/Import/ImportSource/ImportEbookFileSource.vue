@@ -39,7 +39,7 @@
                         let extension = value.name.split('.');
                         extension = extension[extension.length - 1];
                         if (extension !== 'epub') {
-                            return 'The selected file must a .epub file.';
+                            return 'The selected file must be a .epub file.';
                         }
 
                         return true;

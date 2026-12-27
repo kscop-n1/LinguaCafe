@@ -263,6 +263,40 @@ if (css.includes('.v-overlay-container .v-theme--dark')
     failures.push('The dark Anki snackbar overlay root must stay transparent so it does not hide the reader.');
 }
 
+// Form message colours: semantic tokens scoped per theme class, independent of the editable palette.
+function parseRgbTriplet(source, themeClass, token) {
+    const block = source.match(new RegExp(`^\\.v-theme--${themeClass} \\{([^}]*)\\}`, "m"));
+    const value = block && block[1].match(new RegExp(`--lc-validation-${token}:\\s*(\\d+),\\s*(\\d+),\\s*(\\d+);`));
+    if (!value) {
+        failures.push(`app.scss does not define --lc-validation-${token} for .v-theme--${themeClass}`);
+        return null;
+    }
+    return '#' + value.slice(1).map((channel) => Number(channel).toString(16).padStart(2, '0')).join('');
+}
+
+const messageSurfaces = {
+    light: ['background', 'foreground', 'inputSurface', 'hoverSurface', 'surfaceElevated'],
+    dark: ['background', 'foreground', 'surface', 'surfaceElevated', 'inputSurface', 'hoverSurface'],
+    eink: ['background', 'foreground', 'inputSurface', 'hoverSurface', 'surfaceElevated'],
+};
+for (const [themeClass, surfaces] of Object.entries(messageSurfaces)) {
+    for (const token of ['error', 'hint']) {
+        const color = parseRgbTriplet(appCss, themeClass, token);
+        for (const surface of surfaces) {
+            if (color && contrast(color, themes[themeClass][surface]) < 4.5) {
+                failures.push(`--lc-validation-${token} (${color}) on ${themeClass} ${surface} is ${contrast(color, themes[themeClass][surface]).toFixed(2)}:1; expected >= 4.5:1`);
+            }
+        }
+    }
+}
+
+if (/\.v-messages__message/.test(css)) {
+    failures.push('DarkMode.scss must not colour .v-messages__message; neutral hints would turn red.');
+}
+if (/(?<!\.v-input--disabled )\.v-(messages|counter)\b/.test(css.replace(/\/\/.*$/gm, ''))) {
+    failures.push('DarkMode.scss may colour .v-messages and .v-counter only inside .v-input--disabled; enabled hints use the validation token.');
+}
+
 if (failures.length > 0) {
     console.error('Dark theme contrast check failed:');
     for (const failure of failures) {

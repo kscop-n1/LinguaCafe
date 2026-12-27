@@ -504,8 +504,8 @@
     .text-caption,
     .text-medium-emphasis,
     .v-card-subtitle,
-    .v-messages,
-    .v-counter,
+    .v-input--disabled .v-messages,
+    .v-input--disabled .v-counter,
     .v-data-table-footer,
     .v-list-item-subtitle {
         color: rgb(var(--v-theme-textMuted)) !important;
@@ -663,9 +663,8 @@
 
     .v-field--error,
     .v-field--error .v-label,
-    .v-field--error .v-field__input,
-    .v-messages__message {
-        color: rgb(var(--v-theme-error));
+    .v-field--error .v-field__input {
+        color: rgb(var(--lc-validation-error));
     }
 
     .v-tabs,
