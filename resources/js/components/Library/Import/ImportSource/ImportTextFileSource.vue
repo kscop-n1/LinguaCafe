@@ -36,7 +36,7 @@
                         let extension = value.name.split('.');
                         extension = extension[extension.length - 1];
                         if (extension !== 'txt') {
-                            return 'The selected file must a .txt file.';
+                            return 'The selected file must be a .txt file.';
                         }
 
                         return true;
