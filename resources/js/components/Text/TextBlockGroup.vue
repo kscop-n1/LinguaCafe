@@ -122,6 +122,7 @@
             :auto-highlight-words="$props.autoHighlightWords"
             :any-api-dictionary-enabled="anyApiDictionaryEnabled"
             :text-to-speech-available="textToSpeechAvailable"
+            :max-height="vocabBoxMaxHeight"
             @textToSpeech="textToSpeech"
             @setStage="setStage"
             @unselectAllWords="unselectAllWords"
@@ -228,6 +229,9 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 phraseCurrentlySaving: false,
                 vocabBoxSpacerHeight: 0,
                 vocabBoxResizeObserver: null,
+                // height limit of the floating box, set only for consumers that ask it to
+                // keep clear of other elements (vocabBoxKeepClear)
+                vocabBoxMaxHeight: null,
 
                 // text selection
                 phraseLengthLimit: 14,
@@ -303,6 +307,13 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 type: Boolean,
                 default: false
             },
+            // CSS selector list of the elements the floating vocabulary box must not cover
+            // (the review card passes its answer buttons and the bottom navigation). The box
+            // then stays inside the free band below or above the selected word.
+            vocabBoxKeepClear: {
+                type: String,
+                default: ''
+            },
             hotkeysEnabled: {
                 type: Boolean,
                 default: false
@@ -353,12 +364,18 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
             vocabBoxSpacerActive() {
                 return this.$props.reserveVocabBoxSpace && this.floatingVocabularyBoxShown;
             },
+            vocabBoxKeepClearActive() {
+                return this.$props.vocabBoxKeepClear !== '' && this.floatingVocabularyBoxShown;
+            },
+            vocabBoxObserved() {
+                return this.vocabBoxSpacerActive || this.vocabBoxKeepClearActive;
+            },
             visibleWords() {
                 return this.words.slice(0, this.renderedWordCount);
             }
         },
         watch: {
-            vocabBoxSpacerActive(active) {
+            vocabBoxObserved(active) {
                 this.$nextTick(() => {
                     if (active) {
                         this.observeVocabBox();
@@ -2005,10 +2022,65 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 );
 
                 this.$nextTick(() => {
+                    this.updateVocabBoxKeepClear();
                     this.updateVocabBoxSpacer();
                 });
 
                 this.scrollToVocabBox();
+            },
+            // Keeps the floating box inside the free band between the selected word and the first
+            // element it must not cover (vocabBoxKeepClear) or the edge of the screen. The box
+            // stays below the word when it fits or when there is more room below, otherwise it
+            // opens above the word. Its content scrolls inside the height limit.
+            updateVocabBoxKeepClear() {
+                if (!this.vocabBoxKeepClearActive) {
+                    this.vocabBoxMaxHeight = null;
+                    return;
+                }
+
+                var margin = 8;
+                var gap = 25;
+                var vocabBoxElement = this.$el.querySelector('#vocab-box');
+                var vocabBoxAreaElement = document.getElementsByClassName('vocab-box-area')[0];
+                if (!vocabBoxElement || !vocabBoxAreaElement || !this.selection.length) {
+                    return;
+                }
+
+                var wordElement = document.querySelector('[wordindex="' + this.selection[Math.floor(this.selection.length / 2)].wordIndex + '"]');
+                if (!wordElement) {
+                    return;
+                }
+
+                var word = wordElement.getBoundingClientRect();
+                var areaTop = vocabBoxAreaElement.getBoundingClientRect().top;
+                var bottomLimit = window.innerHeight;
+                document.querySelectorAll(this.$props.vocabBoxKeepClear).forEach((element) => {
+                    var rect = element.getBoundingClientRect();
+                    if (rect.height > 0 && rect.top >= word.bottom) {
+                        bottomLimit = Math.min(bottomLimit, rect.top);
+                    }
+                });
+                bottomLimit -= margin;
+
+                var below = Math.max(0, Math.floor(bottomLimit - (word.bottom + gap)));
+                var above = Math.max(0, Math.floor((word.top - gap) - margin));
+                var contentElement = vocabBoxElement.querySelector('.vocab-box-content');
+                var naturalHeight = contentElement ? contentElement.scrollHeight : vocabBoxElement.offsetHeight;
+                var placeBelow = below >= naturalHeight || below >= above;
+                var maxHeight = placeBelow ? below : above;
+                var height = naturalHeight > 0 ? Math.min(naturalHeight, maxHeight) : maxHeight;
+                var positionTop = placeBelow
+                    ? word.bottom - areaTop + vocabBoxAreaElement.scrollTop + gap
+                    : word.top - areaTop + vocabBoxAreaElement.scrollTop - gap - height;
+
+                // commit only a change, because the new height resizes the box and runs this again
+                if (this.vocabBoxMaxHeight !== maxHeight) {
+                    this.vocabBoxMaxHeight = maxHeight;
+                }
+
+                if (this.$store.state.vocabularyBox.positionTop !== positionTop) {
+                    this.$store.commit('vocabularyBox/setPositionTop', positionTop);
+                }
             },
             // Floating vocabulary box is absolutely positioned, so it takes no space in the
             // document flow. The spacer reserves the room it needs below the text, to keep
@@ -2040,11 +2112,13 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 // the height of the box changes when the search results are loaded
                 if (typeof ResizeObserver !== 'undefined') {
                     this.vocabBoxResizeObserver = new ResizeObserver(() => {
+                        this.updateVocabBoxKeepClear();
                         this.updateVocabBoxSpacer();
                     });
                     this.vocabBoxResizeObserver.observe(vocabBoxElement);
                 }
 
+                this.updateVocabBoxKeepClear();
                 this.updateVocabBoxSpacer();
             },
             stopObservingVocabBox() {
@@ -2054,6 +2128,7 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 }
 
                 this.vocabBoxSpacerHeight = 0;
+                this.vocabBoxMaxHeight = null;
             },
             scrollToVocabBox() {
                 setTimeout(() => {

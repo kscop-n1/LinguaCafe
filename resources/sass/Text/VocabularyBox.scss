@@ -26,6 +26,14 @@
             width: calc(100% - 44px);
         }
 
+        // the box has a height limit (it keeps clear of other elements), so its content
+        // scrolls inside it and the toolbar stays in view
+        .vocab-box-content-scroll {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
         .vocab-box-toolbar {
             box-sizing: border-box;
             width: 44px;
