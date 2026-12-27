@@ -59,7 +59,7 @@ import axios from 'axios';
                         let extension = value.name.split('.');
                         extension = extension[extension.length - 1];
                         if (extension !== 'srt' && extension !== 'ass') {
-                            return 'The selected file must a .srt or .ass file.';
+                            return 'The selected file must be a .srt or .ass file.';
                         }
 
                         return true;
