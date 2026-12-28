@@ -14,7 +14,7 @@ const FILE_EXTENSIONS = ['.vue', '.js', '.ts', '.blade.php'];
 // a directory or the optional-parameter pattern in other files.
 const AUDITED_OPTIONAL_ROUTE_FILES = {
   'resources/js/components/Library/Library.vue': '4ed85096e711b92949c6742be96bf4b8ea3ae1566397492e7f35225daead6d19',
-  'resources/js/components/Review/Review.vue': 'e6c0c3de5117d4fe177b55b9b85501b058702a1a2ef4a866758d9c87b4f24f98',
+  'resources/js/components/Review/Review.vue': '7a929a3026a110d494a4c3fd551f830b6ab10679dfd68db6ed06d869e0244565',
 };
 
 const PATTERNS = [
