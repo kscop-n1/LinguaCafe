@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 // The theme editor sends back what it loaded. The server must store and return
@@ -39,9 +40,7 @@ class UserThemeSettingsBytesTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider themeFixtures
-     */
+    #[DataProvider('themeFixtures')]
     public function test_theme_and_text_styling_bytes_survive_update_and_read(array $keys, array $overrides, array $extras): void
     {
         $user = User::factory()->create();
