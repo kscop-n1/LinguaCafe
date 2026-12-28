@@ -184,6 +184,7 @@
                                         :vocabulary-hover-box-preferred-position="settings.vocabularyHoverBoxPreferredPosition"
                                         :vocabulary-hover-box-position-corrections="false"
                                         :vocabulary-bottom-sheet="settings.vocabularyBottomSheet"
+                                        :vocab-box-keep-clear="'#review-reveal-button, .v-bottom-navigation'"
                                     />
 
                                     <!-- Example sentence plain text mode -->
@@ -233,6 +234,7 @@
                                         :vocabulary-hover-box-search="settings.vocabularyHoverBoxSearch"
                                         :vocabulary-hover-box-delay="settings.vocabularyHoverBoxDelay"
                                         :vocabulary-bottom-sheet="settings.vocabularyBottomSheet"
+                                        :vocab-box-keep-clear="'#review-reveal-button, .v-bottom-navigation'"
                                     />
 
                                     <!-- Example sentence plain text mode -->
@@ -301,6 +303,7 @@
                                 :vocabulary-hover-box-search="settings.vocabularyHoverBoxSearch"
                                 :vocabulary-hover-box-delay="settings.vocabularyHoverBoxDelay"
                                 :vocabulary-bottom-sheet="settings.vocabularyBottomSheet"
+                                :vocab-box-keep-clear="'#review-correct-button, #review-wrong-button, .v-bottom-navigation'"
                             />
 
                             <!-- Example sentence plain text mode -->
@@ -478,6 +481,11 @@ import ReviewSettings from './ReviewSettings.vue';
                 this.textToSpeechAvailable = this.textToSpeechService.getLanguageVoices().length > 0;
             },
             hotkey (event) {
+                // closes the dictionary popup or sheet, and never reveals or answers the card
+                if (!this.finished && event.which == 27) {
+                    this.$refs.textBlock?.unselectAllWords();
+                }
+
                 if (!this.finished && !this.revealed && event.which == 13) {
                     this.reveal();
                 }
