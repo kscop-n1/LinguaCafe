@@ -396,7 +396,8 @@
                         <tr>
                             <td>Background transparency</td>
                             <td colspan="3">
-                                <div class="px-2">
+                                <!-- Room above the slider for its always-on thumb label, so it stays inside this row and off the Reset above. -->
+                                <div class="px-2 pt-9">
                                     <v-slider
                                         v-model="textStyling[selectedTheme][selectedLevel].backgroundTransparency"
                                         max="100"
