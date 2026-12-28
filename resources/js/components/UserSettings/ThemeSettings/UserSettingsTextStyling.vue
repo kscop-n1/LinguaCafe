@@ -10,7 +10,8 @@
 
         <!-- Text content -->
         <v-card variant="outlined" class="rounded-lg mt-2" :loading="loading">
-            <v-container class="pa-8" v-if="textStyling">
+            <!-- Phones get 16px side padding, so the colour table keeps whole Hex values and room around Reset. -->
+            <v-container class="px-4 px-sm-8 py-8" v-if="textStyling">
                 <!-- Switch buttons (small screen) -->
                 <div id="option-select-inputs" class="w-100 d-flex justify-space-between flex-wrap mb-4">
                     <div class="text-option-input">
@@ -248,7 +249,7 @@
                 </div>
 
                 <!-- Colors table -->
-                <v-table class="rounded-lg no-hover border mt-4" v-if="!loading">
+                <v-table class="rounded-lg no-hover border mt-4 theme-color-table" v-if="!loading">
                     <thead>
                         <tr>
                             <th>Name</th>
@@ -268,7 +269,7 @@
                                             variant="outlined"
                                             width="48px"
                                             height="26px"
-                                            :color="textStyling[selectedTheme][selectedLevel].borderColor"
+                                            :style="{ backgroundColor: textStyling[selectedTheme][selectedLevel].borderColor }"
                                             v-bind="props"
                                         >
                                         
@@ -313,7 +314,7 @@
                                             variant="outlined"
                                             width="48px"
                                             height="26px"
-                                            :color="textStyling[selectedTheme][selectedLevel].textColor"
+                                            :style="{ backgroundColor: textStyling[selectedTheme][selectedLevel].textColor }"
                                             v-bind="props"
                                         >
                                         
@@ -358,7 +359,7 @@
                                             variant="outlined"
                                             width="48px"
                                             height="26px"
-                                            :color="textStyling[selectedTheme][selectedLevel].backgroundColor"
+                                            :style="{ backgroundColor: textStyling[selectedTheme][selectedLevel].backgroundColor }"
                                             v-bind="props"
                                         >
                                         
@@ -396,7 +397,8 @@
                         <tr>
                             <td>Background transparency</td>
                             <td colspan="3">
-                                <div class="px-2">
+                                <!-- Room above the slider for its always-on thumb label, so it stays inside this row and off the Reset above. -->
+                                <div class="px-2 pt-9">
                                     <v-slider
                                         v-model="textStyling[selectedTheme][selectedLevel].backgroundTransparency"
                                         max="100"
@@ -516,6 +518,7 @@ import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
         data: function() {
             return {
                 loading: false,
+                stylingLoaded: false,
                 resetTextStylingDialog: false,
                 selectedLevelIndex: 0,
                 selectedThemeIndex: 0,
@@ -608,8 +611,6 @@ import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
         mounted() {
             this.loadInitialtextStylingSettingsData()
             this.updateSampleTextStyling()
-
-            this.$emit('update', this.textStyling)
         },
         methods: {
             showResetTextStylingDialog() {
@@ -655,7 +656,12 @@ import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
 
                 
                 this.textStyling = JSON.parse(JSON.stringify(this.textStyling))
-                this.$emit('update', this.textStyling)
+
+                // Nothing is reported to the parent until the stored styling was read,
+                // so default values can never replace the user's own.
+                if (this.stylingLoaded) {
+                    this.$emit('update', this.textStyling)
+                }
             },
             logTextStylingSettingsObject() {
             },
@@ -673,8 +679,11 @@ import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
                         this.textStyling = TextStylingService.normalizeSavedTextStyling(response.data.textStyling)
                     }
                     
+                    this.stylingLoaded = true
                     this.updateSampleTextStyling()
                     this.loading = false
+                }).catch(() => {
+                    // The parent keeps no text styling, so Save leaves the stored one alone.
                 })
             }
         }
