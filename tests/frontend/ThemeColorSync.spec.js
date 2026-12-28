@@ -92,12 +92,27 @@ async function open(options = {}) {
     return wrapper;
 }
 
+// Opens the theme select of the colour table and clicks the item, as a user does.
+async function chooseThemeFromMenu(wrapper, theme) {
+    const select = wrapper.findAllComponents({ name: 'VSelect' }).find((item) => item.element.closest('#theme-selection'));
+    const title = select.props('items').find((item) => item.value === theme).name;
+    await select.find('.v-field').trigger('mousedown');
+    await flushPromises();
+    const option = [...document.querySelectorAll('.v-overlay--active .v-list-item')].find((item) => item.textContent.trim() === title);
+    expect(option, `menu item ${title}`).toBeDefined();
+    option.click();
+    await flushPromises();
+    expect(select.props('modelValue')).toBe(theme);
+    expect(wrapper.vm.selectedTheme).toBe(theme);
+}
+
 async function selectTheme(wrapper, theme) {
     wrapper.findAllComponents({ name: 'VSelect' }).find((select) => select.element.closest('#theme-selection')).vm.$emit('update:modelValue', theme);
     await flushPromises();
 }
 
 const colorTable = (wrapper) => wrapper.findAll('.theme-color-table').at(-1);
+const rowNamed = (wrapper, name) => rows(wrapper).find((row) => row.find('td').text().trim() === name);
 const rows = (wrapper) => colorTable(wrapper).findAll('tbody tr');
 const hexInput = (row) => row.find('input[type="text"]');
 const swatch = (row) => row.findAll('td')[1].find('.v-card');
@@ -234,6 +249,17 @@ describe('text styling colours table', () => {
         expect(table.classes()).toContain('theme-color-table');
         expect(colorTable(wrapper).classes()).toContain('theme-color-table');
     });
+
+    it('keeps room above the transparency slider for its always-on thumb label', async () => {
+        const wrapper = await open({ themes: fixtures.full });
+        const table = wrapper.findAll('.theme-color-table')[0];
+        const slider = table.findComponent({ name: 'VSlider' });
+
+        expect(slider.exists()).toBe(true);
+        expect(slider.props('thumbLabel')).toBe('always');
+        expect(slider.element.closest('td').getAttribute('colspan')).toBe('3');
+        expect(slider.element.parentElement.classList.contains('pt-9')).toBe(true);
+    });
 });
 
 describe('save keeps the stored bytes', () => {
@@ -283,27 +309,43 @@ describe('save keeps the stored bytes', () => {
         expect(Object.keys(saved.eink)).toEqual(fullKeys);
     });
 
-    it('resets only the clicked key to its default', async () => {
+    it.each(['light', 'dark', 'eink'])('resets only the clicked key to the %s default', async (theme) => {
         const wrapper = await open({ themes: fixtures.full });
-        const resetButton = rows(wrapper)[3].findAll('button')[0];
-        const key = wrapper.vm.lightTheme[3].name;
-        await hexInput(rows(wrapper)[1]).setValue('#0A0B0C');
+        await chooseThemeFromMenu(wrapper, theme);
+        const row = rowNamed(wrapper, 'primary');
+        const otherValues = () => rows(wrapper).filter((other) => other.find('td').text().trim() !== 'primary').map((other) => hexInput(other).element.value);
+        const others = otherValues();
+        expect(others).toHaveLength(fullKeys.length - 1);
+
+        await hexInput(row).setValue('#0A0B0C');
         await flushPromises();
-        const stored = JSON.parse(fixtures.full);
-        stored.light[key] = '#010203';
-        wrapper.vm.lightTheme[3].value = '#010203';
-        wrapper.vm.lightTheme[3].hex = '#010203';
+        expect(swatch(row).element.style.backgroundColor).toBe(rgb('#0A0B0C'));
+
+        await row.find('button[title="Restore default"]').trigger('click');
         await flushPromises();
 
-        await resetButton.trigger('click');
+        const resetRow = rowNamed(wrapper, 'primary');
+        expect(hexInput(resetRow).element.value).toBe(defaultThemes[theme].primary);
+        expect(swatch(resetRow).element.style.backgroundColor).toBe(rgb(defaultThemes[theme].primary));
+        expect(otherValues()).toEqual(others);
+
+        await save(wrapper);
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(edited(fixtures.full, theme, 'primary', defaultThemes[theme].primary));
+    });
+
+    it('keeps an edit that returns a key to its loaded value after an earlier save', async () => {
+        const wrapper = await open({ themes: fixtures.full });
+        const loaded = JSON.parse(fixtures.full).light.primary;
+
+        await hexInput(rowNamed(wrapper, 'primary')).setValue('#224466');
         await flushPromises();
         await save(wrapper);
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(edited(fixtures.full, 'light', 'primary', '#224466'));
 
-        const saved = posts()[0].vuetifyThemes;
-        const expected = JSON.parse(fixtures.full);
-        expected.light[wrapper.vm.lightTheme[1].name] = '#0A0B0C';
-        expected.light[key] = defaultThemes.light[key];
-        expect(JSON.stringify(saved)).toBe(JSON.stringify(expected));
+        await hexInput(rowNamed(wrapper, 'primary')).setValue(loaded);
+        await flushPromises();
+        await save(wrapper);
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(fixtures.full);
     });
 });
 
