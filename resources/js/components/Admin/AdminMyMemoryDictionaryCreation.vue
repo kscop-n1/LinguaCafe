@@ -83,7 +83,7 @@
                     v-model="dictionary.targetLanguage"
                     :items="supportedLanguages"
                     item-value="name"
-                    item-name="name"
+                    item-title="name"
                     placeholder="Language"
                     density="compact"
                     variant="filled"
@@ -91,13 +91,19 @@
                     :error-messages=" isFormValid ? [] : ['The source and target language cannot be the same!']"
                     @update:model-value="updateDictionaryName(); validateForm();"
                 >
-                    <template v-slot:selection="{ item, index }">
-                        <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                        <span class="text-capitalize">{{ item.name }}</span>
+                    <template v-slot:selection="{ item }">
+                        <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                        <span class="text-capitalize">{{ item.raw.name }}</span>
                     </template>
-                    <template v-slot:item="{ item }">
-                        <img class="mr-2 border" :src="'/images/flags/' + item.name + '.png'" width="40" height="26">
-                        <span class="text-capitalize">{{ item.name }}</span>
+                    <template v-slot:item="{ item, props }">
+                        <v-list-item v-bind="props">
+                            <template v-slot:prepend>
+                                <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                            </template>
+                            <template v-slot:title>
+                                <span class="text-capitalize">{{ item.raw.name }}</span>
+                            </template>
+                        </v-list-item>
                     </template>
                 </v-select>
 
