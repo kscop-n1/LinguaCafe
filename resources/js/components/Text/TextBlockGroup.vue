@@ -2053,8 +2053,8 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
 
                 var word = wordElement.getBoundingClientRect();
                 var areaTop = vocabBoxAreaElement.getBoundingClientRect().top;
-                // the box is positioned from the inside of the area border
-                var areaBorderTop = vocabBoxAreaElement.clientTop;
+                // the box is positioned from the inside of the border of its positioned ancestor
+                var areaBorderTop = (vocabBoxElement.offsetParent || vocabBoxAreaElement).clientTop;
                 var bottomLimit = window.innerHeight;
                 document.querySelectorAll(this.$props.vocabBoxKeepClear).forEach((element) => {
                     var rect = element.getBoundingClientRect();
