@@ -52,6 +52,11 @@ const fixtures = {
         dark: customTheme('dark', { primary: '#c5947d' }),
         eink: { name: 'eink', secondary: '#AaBbCc', ...customTheme('eink', { text: '#111111' }) },
     }),
+    // a row stored before the e-ink theme existed has no eink object at all
+    missingEink: JSON.stringify({
+        light: customTheme('light', { primary: '#3f7a5c' }),
+        dark: customTheme('dark', { primary: '#c5947d' }),
+    }),
 };
 
 const customTextStyling = (() => {
@@ -62,13 +67,21 @@ const customTextStyling = (() => {
     return styling;
 })();
 
+// The number of following /settings/user/update posts that the server rejects.
+let failingUpdates = 0;
+
 function mockAxios({ themes = null, textStyling = customTextStyling, textStylingResponse = null } = {}) {
+    failingUpdates = 0;
     post = vi.fn((url, data) => {
         if (url === '/settings/user/get' && data.settingNames[0] === 'vuetifyThemes') {
             return Promise.resolve({ status: 200, data: { vuetifyThemes: themes === null ? null : JSON.parse(themes) } });
         }
         if (url === '/settings/user/get' && data.settingNames[0] === 'textStyling') {
             return textStylingResponse ? textStylingResponse() : Promise.resolve({ status: 200, data: { textStyling } });
+        }
+        if (url === '/settings/user/update' && failingUpdates > 0) {
+            failingUpdates -= 1;
+            return Promise.reject({ response: { status: 500, data: {} } });
         }
         return Promise.resolve({ status: 200, data: {} });
     });
@@ -346,6 +359,71 @@ describe('save keeps the stored bytes', () => {
         await flushPromises();
         await save(wrapper);
         expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(fixtures.full);
+    });
+});
+
+describe('a failed save keeps the stored bytes and the edit', () => {
+    const errorText = 'An error has occurred while saving color theme settings.';
+
+    async function failedSave(wrapper) {
+        failingUpdates = 1;
+        await save(wrapper);
+        expect(posts()).toHaveLength(1);
+        expect(wrapper.text()).toContain(errorText);
+        expect(wrapper.vm.saving).toBe(false);
+        expect(saveButton(wrapper).attributes('disabled')).toBeUndefined();
+    }
+
+    it.each(['light', 'dark', 'eink'])('posts the edit again on a retry after the server rejected it in the %s theme', async (theme) => {
+        const wrapper = await open({ themes: fixtures.full });
+        await chooseThemeFromMenu(wrapper, theme);
+        await hexInput(rowNamed(wrapper, 'primary')).setValue('#224466');
+        await flushPromises();
+        const expected = JSON.parse(fixtures.full);
+        expected[theme].primary = '#224466';
+
+        await failedSave(wrapper);
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(JSON.stringify(expected));
+        expect(commit).not.toHaveBeenCalledWith('shared/setVuetifyThemeSettings', expect.anything());
+
+        await save(wrapper);
+        expect(posts()).toHaveLength(1);
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(JSON.stringify(expected));
+        expect(wrapper.text()).not.toContain(errorText);
+        expect(commit).toHaveBeenCalledWith('shared/setVuetifyThemeSettings', expected);
+    });
+
+    it('posts the stored string byte for byte when the edit is typed back after a failed save', async () => {
+        const wrapper = await open({ themes: fixtures.full });
+        const loaded = JSON.parse(fixtures.full).light.primary;
+        await hexInput(rowNamed(wrapper, 'primary')).setValue('#224466');
+        await flushPromises();
+
+        await failedSave(wrapper);
+
+        await hexInput(rowNamed(wrapper, 'primary')).setValue(loaded);
+        await flushPromises();
+        await save(wrapper);
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(fixtures.full);
+    });
+});
+
+describe('a stored row without one theme object', () => {
+    it('adds only the edited e-ink key and leaves the other themes as stored', async () => {
+        const wrapper = await open({ themes: fixtures.missingEink });
+        await chooseThemeFromMenu(wrapper, 'eink');
+        const row = rowNamed(wrapper, 'primary');
+        expect(hexInput(row).element.value).toBe(defaultThemes.eink.primary);
+
+        await hexInput(row).setValue('#0A0B0C');
+        await flushPromises();
+        await save(wrapper);
+
+        expect(posts()).toHaveLength(1);
+        expect(wrapper.vm.saving).toBe(false);
+        const expected = JSON.parse(fixtures.missingEink);
+        expected.eink = { primary: '#0A0B0C' };
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(JSON.stringify(expected));
     });
 });
 
