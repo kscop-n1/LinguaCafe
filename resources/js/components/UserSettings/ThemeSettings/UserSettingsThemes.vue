@@ -23,7 +23,7 @@
 
         <!-- Color table -->
         <v-form v-model="isFormValid">
-            <v-table class="rounded-lg no-hover border mt-2" v-if="!loading">
+            <v-table class="rounded-lg no-hover border mt-2 theme-color-table" v-if="!loading">
                 <thead>
                     <tr>
                         <th>Name</th>
@@ -35,8 +35,9 @@
                 <tbody>
                     <tr v-for="(color, index) in (selectedTheme == 'light' ? lightTheme : selectedTheme == 'eink' ? einkTheme : darkTheme)" :key="selectedTheme + color.name">
                         <td>
-                            {{ color.name }}
-                            
+                            <!-- On phones a long key wraps between its camelCase parts, never inside one. -->
+                            <template v-for="(part, partIndex) in nameParts(color.name)" :key="partIndex"><wbr v-if="partIndex > 0">{{ part }}</template>
+
                             <v-menu location="bottom" :offset="[0, -12]" v-if="colorInformations[color.name] !== undefined">
                                 <template v-slot:activator="{ props }">
                                     <v-icon class="ml-1" v-bind="props">mdi-help-circle</v-icon>
@@ -58,7 +59,7 @@
                                     <v-card
                                         class="border mx-auto"
                                         variant="outlined"
-                                        :color="color.value"
+                                        :style="{ backgroundColor: color.value }"
                                         width="48px"
                                         height="26px"
                                         v-bind="props"
@@ -67,10 +68,10 @@
                                 </template>
 
                                 <v-color-picker
-                                    mode="hexa"
+                                    mode="hex"
                                     hide-inputs
-                                    v-model="color.value"
-                                    @update:color="colorChanged(index, $event)"
+                                    :model-value="color.value"
+                                    @update:model-value="pickerChanged(color, $event)"
                                 />
                             </v-menu>
                         </td>
@@ -84,7 +85,7 @@
                                 hide-details="auto"
                                 maxlength="7"
                                 :rules="[rules.hex]"
-                                @keyup="hexValueChanged(index)"
+                                @update:model-value="hexChanged(color)"
                             ></v-text-field>
                         </td>
                         <td>
@@ -142,6 +143,7 @@ import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
                 saving: false,
                 saveResult: '',
                 textStyling: null,
+                savedColors: null,
                 selectedTheme: ThemeService.getCurrentTheme() === 'auto' ? ThemeService.getAutoTheme() : ThemeService.getCurrentTheme() === 'dark' ? 'dark' : ThemeService.getCurrentTheme() === 'eink' ? 'eink' : 'light',
                 themes: [
                     {
@@ -232,6 +234,7 @@ import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
                 let savedColors = response.data.vuetifyThemes
                 let themeSettingNames = Object.keys(defaultThemes.light)
 
+                this.savedColors = savedColors && typeof savedColors === 'object' ? JSON.parse(JSON.stringify(savedColors)) : null;
                 this.loading = false;
                 themeSettingNames.forEach((themeSettingName) => {
                     var colorName = themeSettingName;
@@ -255,6 +258,7 @@ import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
                         'value': lightColorValue,
                         'opened': false,
                         'hex': lightColorValue,
+                        'initial': lightColorValue,
                     });
 
                     this.darkTheme.push({
@@ -262,39 +266,39 @@ import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
                         'value': darkColorValue,
                         'opened': false,
                         'hex': darkColorValue,
+                        'initial': darkColorValue,
                     });
 
+                    var einkColorValue = !savedColors || !savedColors['eink'] || savedColors['eink'][themeSettingName] === undefined ? defaultThemes['eink'][themeSettingName] : savedColors['eink'][themeSettingName];
                     this.einkTheme.push({
                         'name': colorName,
-                        'value': !savedColors || !savedColors['eink'] || savedColors['eink'][themeSettingName] === undefined ? defaultThemes['eink'][themeSettingName] : savedColors['eink'][themeSettingName],
+                        'value': einkColorValue,
                         'opened': false,
-                        'hex': !savedColors || !savedColors['eink'] || savedColors['eink'][themeSettingName] === undefined ? defaultThemes['eink'][themeSettingName] : savedColors['eink'][themeSettingName],
+                        'hex': einkColorValue,
+                        'initial': einkColorValue,
                     });
                 });
             });
         },
         methods: {
+            nameParts(name) {
+                return name.split(/(?=[A-Z])/);
+            },
             updateTextStyling(newTextStyling) {
                 this.textStyling = newTextStyling
             },
-            colorChanged(index, event) {
-                if (this.selectedTheme == 'light') {
-                    this.lightTheme[index].hex = event.hex;
-                } else if (this.selectedTheme == 'eink') {
-                    this.einkTheme[index].hex = event.hex;
-                } else {
-                    this.darkTheme[index].hex = event.hex;
-                }
+            pickerChanged(color, hex) {
+                color.value = hex;
+                color.hex = hex;
             },
-            hexValueChanged(index) {
+            hexChanged(color) {
                 // Vuetify 3 validators are asynchronous, so the same rule that the
                 // field uses is applied synchronously before the value is accepted.
-                var colors = this.selectedTheme == 'light' ? this.lightTheme : this.selectedTheme == 'eink' ? this.einkTheme : this.darkTheme;
-                if (this.rules.hex(colors[index].hex) !== true) {
+                if (this.rules.hex(color.hex) !== true) {
                     return;
                 }
 
-                colors[index].value = colors[index].hex;
+                color.value = color.hex;
             },
             resetColor(index) {
                 var name = this.selectedTheme === 'light' ? this.lightTheme[index].name : this.selectedTheme === 'eink' ? this.einkTheme[index].name : this.darkTheme[index].name;
@@ -311,6 +315,35 @@ import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
                     this.darkTheme[index].hex = defaultValue;
                 }
             },
+            buildVuetifyThemes() {
+                var rowsByTheme = { light: this.lightTheme, dark: this.darkTheme, eink: this.einkTheme };
+
+                // Nothing stored yet: there are no user bytes to keep, so the full palette is written.
+                if (this.savedColors === null) {
+                    var full = { light: {}, dark: {}, eink: {} };
+                    Object.keys(rowsByTheme).forEach((theme) => {
+                        rowsByTheme[theme].forEach((row) => { full[theme][row.name] = row.value; });
+                    });
+                    return full;
+                }
+
+                // Start from the stored object (key order and unknown keys kept)
+                // and write only the keys that were changed in this editor.
+                var themes = JSON.parse(JSON.stringify(this.savedColors));
+                Object.keys(rowsByTheme).forEach((theme) => {
+                    rowsByTheme[theme].forEach((row) => {
+                        if (row.value === row.initial) {
+                            return;
+                        }
+                        if (!themes[theme] || typeof themes[theme] !== 'object') {
+                            themes[theme] = {};
+                        }
+                        themes[theme][row.name] = row.value;
+                    });
+                });
+
+                return themes;
+            },
             save() {
                 // The keyboard path refuses what the disabled Save button refuses.
                 if (this.saving || !this.isFormValid) {
@@ -319,32 +352,28 @@ import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
 
                 this.saving = true;
                 var colorSettings = {
-                    textStyling: this.textStyling,
-                    vuetifyThemes: {
-                        light: {},
-                        dark: {},
-                        eink: {}
-                    },
+                    vuetifyThemes: this.buildVuetifyThemes(),
                 };
 
-                this.lightTheme.forEach((value, key) => {
-                    colorSettings['vuetifyThemes']['light'][value.name] = value.value;
-                });
-
-                this.darkTheme.forEach((value, key) => {
-                    colorSettings['vuetifyThemes']['dark'][value.name] = value.value;
-                });
-
-                this.einkTheme.forEach((value, key) => {
-                    colorSettings['vuetifyThemes']['eink'][value.name] = value.value;
-                });
+                // The text styling is only sent once it was read successfully,
+                // so a failed or pending read can never overwrite the stored one.
+                if (this.textStyling !== null) {
+                    colorSettings.textStyling = this.textStyling;
+                }
 
                 axios.post('/settings/user/update', {settings: colorSettings}).then((response) => {
                     this.saveResult = '';
                     this.saving = false;
 
+                    this.savedColors = JSON.parse(JSON.stringify(colorSettings.vuetifyThemes));
+                    [this.lightTheme, this.darkTheme, this.einkTheme].forEach((rows) => {
+                        rows.forEach((row) => { row.initial = row.value; });
+                    });
+
                     this.$store.commit('shared/setVuetifyThemeSettings', colorSettings.vuetifyThemes)
-                    this.$store.commit('shared/setTextStylingSettings', colorSettings.textStyling)
+                    if (colorSettings.textStyling !== undefined) {
+                        this.$store.commit('shared/setTextStylingSettings', colorSettings.textStyling)
+                    }
                     ThemeService.setVuetifyTheme(this.$vuetify, this.$store);
                 }).catch((error) => {
                     this.saveResult = 'error';
