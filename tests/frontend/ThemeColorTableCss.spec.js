@@ -49,25 +49,52 @@ describe('narrow colour table rules', () => {
         expect(Object.entries(declarations).some(([key, value]) => key.includes('th') && key.endsWith('| padding') && value === '0 4px')).toBe(true);
     });
 
-    // At 390px the text styling wrapper is 290px wide. In the fallback font the
-    // longest word, "transparency", needs a 93px Name column, and the widest
-    // valid Hex, "#DDDDDD", needs 95px of Hex column with this field padding.
+    // Declarations of the rules both tables share (no #text-user-settings in the selector).
+    const shared = (cell, prop) => {
+        const found = Object.entries(declarations).filter(([key]) => !key.includes('#text-user-settings') && key.includes(cell) && key.endsWith(`| ${prop}`));
+        return found.length === 1 ? found[0][1] : undefined;
+    };
+    const cellPadding = () => sidePadding(Object.entries(declarations).find(([key]) => !key.includes('#text-user-settings') && !key.includes('nth-child') && key.includes(' td') && key.endsWith('| padding'))[1]);
+
+    // At 390px the page container (16px), the text card's phone padding (px-4,
+    // 16px) and three 1px borders leave the text styling table 322px. In the
+    // fallback font the longest Name word, "transparency", is 81px and the widest
+    // valid Hex, "#DDDDDD", is 78.3px.
     it('keeps whole words in the text styling Name column and room for a whole Hex', () => {
         expect(textStyling('td:nth-child(1)', 'overflow-wrap')).toBe('normal');
         expect(px(textStyling('td:nth-child(3)', 'min-width'))).toBe(0);
-        const fixed = px(textStyling('td:nth-child(2)', 'min-width')) + px(textStyling('td:nth-child(4)', 'min-width'));
-        expect(fixed).toBeLessThanOrEqual(290 - 93 - 95);
-        const field = sidePadding(textStyling('.v-field__input', 'padding-inline').replace(/^(\S+)$/, '0 $1'));
-        const hexCell = sidePadding(textStyling('td:nth-child(3)', 'padding'));
-        expect(78.3 + field.left + field.right + hexCell.left + hexCell.right).toBeLessThanOrEqual(95);
+        const cell = cellPadding();
+        const name = px(shared('td:nth-child(1)', 'padding-left')) + 81 + cell.right;
+        const color = Math.max(widthOf(2), 48 + cell.left + cell.right);
+        const reset = Math.max(widthOf(4), 48 + cell.left + cell.right);
+        const field = 322 - name - color - reset - cell.left - cell.right;
+        const inset = sidePadding(textStyling('.v-field__input', 'padding-inline').replace(/^(\S+)$/, '0 $1'));
+        expect(field - inset.left - inset.right).toBeGreaterThanOrEqual(78.3);
     });
 
-    it('leaves the Reset button its full 48px and the slider ripple room in the text styling table', () => {
-        expect(px(textStyling('td:nth-child(4)', 'min-width'))).toBeGreaterThanOrEqual(48);
-        const reset = sidePadding(textStyling('td:nth-child(4)', 'padding'));
-        expect(px(textStyling('td:nth-child(4)', 'width')) - reset.left - reset.right).toBeGreaterThanOrEqual(48);
+    // The text styling table keeps the main table's phone insets: Reset 4px from
+    // the table edge and 8px from the Hex field, the swatch 8px from the Hex field.
+    it('gives the text styling table the same Color and Reset cells as the main table', () => {
+        ['td:nth-child(2)', 'td:nth-child(4)'].forEach((cell) => {
+            ['padding', 'padding-left', 'padding-right', 'width', 'min-width'].forEach((prop) => {
+                expect(textStyling(cell, prop), `${cell} ${prop}`).toBeUndefined();
+            });
+        });
+        expect(textStyling('td:nth-child(3)', 'padding')).toBeUndefined();
+        expect(textStyling('td:nth-child(1)', 'padding-left')).toBeUndefined();
+        const cell = cellPadding();
+        expect(cell.right).toBeGreaterThanOrEqual(4);
+        expect(cell.left + cell.right).toBeGreaterThanOrEqual(8);
+        expect(Math.max(widthOf(4), 48 + cell.left + cell.right) - cell.left - cell.right).toBeGreaterThanOrEqual(48);
+    });
+
+    it('leaves the slider ripple room in the text styling table', () => {
         const slider = sidePadding(textStyling('td[colspan]', 'padding'));
         expect(slider.left).toBeGreaterThanOrEqual(8);
         expect(slider.right).toBeGreaterThanOrEqual(8);
+    });
+
+    it('keeps overflow-wrap anywhere on the main table names only as the fallback for the <wbr> breaks', () => {
+        expect(shared('td:nth-child(1)', 'overflow-wrap')).toBe('anywhere');
     });
 });

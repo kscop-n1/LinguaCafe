@@ -35,8 +35,9 @@
                 <tbody>
                     <tr v-for="(color, index) in (selectedTheme == 'light' ? lightTheme : selectedTheme == 'eink' ? einkTheme : darkTheme)" :key="selectedTheme + color.name">
                         <td>
-                            {{ color.name }}
-                            
+                            <!-- On phones a long key wraps between its camelCase parts, never inside one. -->
+                            <template v-for="(part, partIndex) in nameParts(color.name)" :key="partIndex"><wbr v-if="partIndex > 0">{{ part }}</template>
+
                             <v-menu location="bottom" :offset="[0, -12]" v-if="colorInformations[color.name] !== undefined">
                                 <template v-slot:activator="{ props }">
                                     <v-icon class="ml-1" v-bind="props">mdi-help-circle</v-icon>
@@ -280,6 +281,9 @@ import UserSettingsTextStyling from './UserSettingsTextStyling.vue';
             });
         },
         methods: {
+            nameParts(name) {
+                return name.split(/(?=[A-Z])/);
+            },
             updateTextStyling(newTextStyling) {
                 this.textStyling = newTextStyling
             },

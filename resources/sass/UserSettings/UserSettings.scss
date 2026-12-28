@@ -40,6 +40,8 @@
 
             td:nth-child(1), th:nth-child(1) {
                 padding-left: 12px;
+                // Names break between their camelCase parts (<wbr> in the template);
+                // a part wider than the column still wraps instead of scrolling.
                 overflow-wrap: anywhere;
             }
 
@@ -63,31 +65,15 @@
             }
         }
 
-        // The text styling table sits inside a padded card, so it is narrower.
-        // Its names keep whole words; its Hex fields show no message
-        // (hide-details), so that column gives up the room instead.
+        // The text styling table uses the same insets. Its names keep whole
+        // words, and its Hex column gives up its fixed width instead.
         #text-user-settings .theme-color-table {
             td:nth-child(1), th:nth-child(1) {
-                padding-left: 8px;
                 overflow-wrap: normal;
             }
 
-            td:nth-child(2), th:nth-child(2) {
-                padding: 0 2px;
-                width: 52px;
-                min-width: 52px;
-            }
-
             td:nth-child(3), th:nth-child(3) {
-                padding: 0 2px;
-                width: 100px;
                 min-width: 0;
-            }
-
-            td:nth-child(4), th:nth-child(4) {
-                padding: 0;
-                width: 48px;
-                min-width: 48px;
             }
 
             .v-field__input {

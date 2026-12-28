@@ -471,3 +471,59 @@ describe('text styling is only posted after it was read', () => {
         expect(JSON.stringify(posts()[0].textStyling)).toBe(JSON.stringify(expected));
     });
 });
+
+// The text of a name cell split at its <wbr> elements; the help icon and its menu end it.
+function nameSegments(cell) {
+    const segments = [''];
+    for (const node of cell.childNodes) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            segments[segments.length - 1] += node.textContent;
+        } else if (node.nodeName === 'WBR') {
+            segments.push('');
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+            break;
+        }
+    }
+    return segments.map((segment) => segment.trim());
+}
+
+describe('colour names on phones', () => {
+    it.each(['light', 'dark', 'eink'])('offers a line break before each camelCase part and nowhere else in the %s theme', async (theme) => {
+        const wrapper = await open({ themes: fixtures.full });
+        await selectTheme(wrapper, theme);
+        const names = wrapper.vm[themeNames[theme]].map((row) => row.name);
+        expect(rows(wrapper).length).toBe(names.length);
+
+        rows(wrapper).forEach((row, index) => {
+            const cell = row.find('td').element;
+            const segments = nameSegments(cell);
+            // The stored key is shown unchanged.
+            expect(cell.textContent.trim()).toBe(names[index]);
+            expect(segments.join('')).toBe(names[index]);
+            segments.forEach((segment, position) => {
+                expect(segment.length, `${names[index]} part ${position}`).toBeGreaterThan(0);
+                // A part has no capital after its first letter, so every camelCase boundary has a break.
+                expect(/[A-Z]/.test(segment.slice(1)), `${names[index]} part ${segment}`).toBe(false);
+                if (position > 0) {
+                    expect(segment[0], `${names[index]} part ${segment}`).toMatch(/[A-Z]/);
+                }
+            });
+        });
+
+        const parts = (name) => nameSegments(rowNamed(wrapper, name).find('td').element);
+        expect(parts('surfaceElevated')).toEqual(['surface', 'Elevated']);
+        expect(parts('highlightedWordBackground')).toEqual(['highlighted', 'Word', 'Background']);
+        expect(parts('readerWordSelection')).toEqual(['reader', 'Word', 'Selection']);
+        expect(parts('on-error')).toEqual(['on-error']);
+        expect(parts('primary')).toEqual(['primary']);
+    });
+
+    it('gives the text styling card 16px side padding below 600px and 32px from 600px', async () => {
+        const wrapper = await open({ themes: fixtures.full });
+        const container = wrapper.find('#text-user-settings .v-container');
+        expect(container.exists()).toBe(true);
+        const classes = [...container.element.classList];
+        expect(classes).toEqual(expect.arrayContaining(['px-4', 'px-sm-8', 'py-8']));
+        expect(classes.some((name) => /^(pa|px|ps|pe|pl|pr)-(\d|n)/.test(name) && !['px-4', 'px-sm-8'].includes(name))).toBe(false);
+    });
+});
