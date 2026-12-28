@@ -2053,6 +2053,8 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
 
                 var word = wordElement.getBoundingClientRect();
                 var areaTop = vocabBoxAreaElement.getBoundingClientRect().top;
+                // the box is positioned from the inside of the area border
+                var areaBorderTop = vocabBoxAreaElement.clientTop;
                 var bottomLimit = window.innerHeight;
                 document.querySelectorAll(this.$props.vocabBoxKeepClear).forEach((element) => {
                     var rect = element.getBoundingClientRect();
@@ -2062,7 +2064,7 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 });
                 bottomLimit -= margin;
 
-                var below = Math.max(0, Math.floor(bottomLimit - (word.bottom + gap)));
+                var below = Math.max(0, Math.floor(bottomLimit - (word.bottom + gap + areaBorderTop)));
                 var above = Math.max(0, Math.floor((word.top - gap) - margin));
                 var contentElement = vocabBoxElement.querySelector('.vocab-box-content');
                 var naturalHeight = contentElement ? contentElement.scrollHeight : vocabBoxElement.offsetHeight;
@@ -2071,7 +2073,7 @@ import DeletePhraseDialog from './DeletePhraseDialog.vue';
                 var height = naturalHeight > 0 ? Math.min(naturalHeight, maxHeight) : maxHeight;
                 var positionTop = placeBelow
                     ? word.bottom - areaTop + vocabBoxAreaElement.scrollTop + gap
-                    : word.top - areaTop + vocabBoxAreaElement.scrollTop - gap - height;
+                    : word.top - areaTop - areaBorderTop + vocabBoxAreaElement.scrollTop - gap - height;
 
                 // commit only a change, because the new height resizes the box and runs this again
                 if (this.vocabBoxMaxHeight !== maxHeight) {
