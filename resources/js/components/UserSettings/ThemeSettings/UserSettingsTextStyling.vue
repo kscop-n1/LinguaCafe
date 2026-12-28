@@ -10,7 +10,8 @@
 
         <!-- Text content -->
         <v-card variant="outlined" class="rounded-lg mt-2" :loading="loading">
-            <v-container class="pa-8" v-if="textStyling">
+            <!-- Phones get 16px side padding, so the colour table keeps whole Hex values and room around Reset. -->
+            <v-container class="px-4 px-sm-8 py-8" v-if="textStyling">
                 <!-- Switch buttons (small screen) -->
                 <div id="option-select-inputs" class="w-100 d-flex justify-space-between flex-wrap mb-4">
                     <div class="text-option-input">
