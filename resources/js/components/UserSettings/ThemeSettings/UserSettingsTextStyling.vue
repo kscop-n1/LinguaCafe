@@ -248,7 +248,7 @@
                 </div>
 
                 <!-- Colors table -->
-                <v-table class="rounded-lg no-hover border mt-4" v-if="!loading">
+                <v-table class="rounded-lg no-hover border mt-4 theme-color-table" v-if="!loading">
                     <thead>
                         <tr>
                             <th>Name</th>
@@ -268,7 +268,7 @@
                                             variant="outlined"
                                             width="48px"
                                             height="26px"
-                                            :color="textStyling[selectedTheme][selectedLevel].borderColor"
+                                            :style="{ backgroundColor: textStyling[selectedTheme][selectedLevel].borderColor }"
                                             v-bind="props"
                                         >
                                         
@@ -313,7 +313,7 @@
                                             variant="outlined"
                                             width="48px"
                                             height="26px"
-                                            :color="textStyling[selectedTheme][selectedLevel].textColor"
+                                            :style="{ backgroundColor: textStyling[selectedTheme][selectedLevel].textColor }"
                                             v-bind="props"
                                         >
                                         
@@ -358,7 +358,7 @@
                                             variant="outlined"
                                             width="48px"
                                             height="26px"
-                                            :color="textStyling[selectedTheme][selectedLevel].backgroundColor"
+                                            :style="{ backgroundColor: textStyling[selectedTheme][selectedLevel].backgroundColor }"
                                             v-bind="props"
                                         >
                                         
@@ -516,6 +516,7 @@ import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
         data: function() {
             return {
                 loading: false,
+                stylingLoaded: false,
                 resetTextStylingDialog: false,
                 selectedLevelIndex: 0,
                 selectedThemeIndex: 0,
@@ -608,8 +609,6 @@ import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
         mounted() {
             this.loadInitialtextStylingSettingsData()
             this.updateSampleTextStyling()
-
-            this.$emit('update', this.textStyling)
         },
         methods: {
             showResetTextStylingDialog() {
@@ -655,7 +654,12 @@ import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
 
                 
                 this.textStyling = JSON.parse(JSON.stringify(this.textStyling))
-                this.$emit('update', this.textStyling)
+
+                // Nothing is reported to the parent until the stored styling was read,
+                // so default values can never replace the user's own.
+                if (this.stylingLoaded) {
+                    this.$emit('update', this.textStyling)
+                }
             },
             logTextStylingSettingsObject() {
             },
@@ -673,8 +677,11 @@ import ResetTextStylingDialog from './ResetTextStylingDialog.vue';
                         this.textStyling = TextStylingService.normalizeSavedTextStyling(response.data.textStyling)
                     }
                     
+                    this.stylingLoaded = true
                     this.updateSampleTextStyling()
                     this.loading = false
+                }).catch(() => {
+                    // The parent keeps no text styling, so Save leaves the stored one alone.
                 })
             }
         }

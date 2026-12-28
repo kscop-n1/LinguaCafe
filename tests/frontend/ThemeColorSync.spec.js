@@ -1,0 +1,353 @@
+import { config, flushPromises, mount } from '@vue/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createVuetify } from 'vuetify';
+import * as components from 'vuetify/components';
+import * as directives from 'vuetify/directives';
+import UserSettingsThemes from '../../resources/js/components/UserSettings/ThemeSettings/UserSettingsThemes.vue';
+import defaultThemes from '../../resources/js/themes';
+import defaultTextThemes from '../../resources/js/textThemes';
+import ThemeService from '../../resources/js/services/ThemeService';
+
+// The shared test setup replaces layout primitives with pass-through stubs.
+// These tests render the real Vuetify table, picker, text field and card.
+config.global.stubs = {};
+
+globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+};
+globalThis.visualViewport ??= { width: 1024, height: 768, addEventListener() {}, removeEventListener() {} };
+
+// Mounting the real picker and both colour tables is slow on a cold start.
+vi.setConfig({ testTimeout: 20000 });
+
+const commit = vi.fn();
+let post;
+let wrappers = [];
+
+// A shape that older versions of the editor stored: the first 18 keys of the palette.
+const legacyKeys = Object.keys(defaultThemes.light).slice(0, 18);
+const subset = (palette, keys) => Object.fromEntries(keys.map((key) => [key, palette[key]]));
+const fullKeys = Object.keys(defaultThemes.light);
+
+function customTheme(theme, overrides) {
+    return { ...subset(defaultThemes[theme], fullKeys), ...overrides };
+}
+
+const fixtures = {
+    full: JSON.stringify({
+        light: customTheme('light', { primary: '#3f7a5c', error: '#12AbCd', text: '#111' + '111' }),
+        dark: customTheme('dark', { primary: '#c5947d', foreground: '#2A2930' }),
+        eink: customTheme('eink', { text: '#111111' }),
+    }),
+    legacy: JSON.stringify({
+        light: { ...subset(defaultThemes.light, legacyKeys), primary: '#3f7a5c' },
+        dark: { ...subset(defaultThemes.dark, legacyKeys), primary: '#c5947d' },
+        eink: { ...subset(defaultThemes.eink, legacyKeys), text: '#111111' },
+    }),
+    // e-ink keeps keys the editor never lists, ahead of and after the listed ones
+    einkExtras: JSON.stringify({
+        light: customTheme('light', { primary: '#3f7a5c' }),
+        dark: customTheme('dark', { primary: '#c5947d' }),
+        eink: { name: 'eink', secondary: '#AaBbCc', ...customTheme('eink', { text: '#111111' }) },
+    }),
+};
+
+const customTextStyling = (() => {
+    const styling = JSON.parse(JSON.stringify(defaultTextThemes));
+    styling.light['level-1'] ??= undefined;
+    const firstLevel = Object.keys(styling.light)[0];
+    styling.light[firstLevel].backgroundColor = '#7a3e9d';
+    return styling;
+})();
+
+function mockAxios({ themes = null, textStyling = customTextStyling, textStylingResponse = null } = {}) {
+    post = vi.fn((url, data) => {
+        if (url === '/settings/user/get' && data.settingNames[0] === 'vuetifyThemes') {
+            return Promise.resolve({ status: 200, data: { vuetifyThemes: themes === null ? null : JSON.parse(themes) } });
+        }
+        if (url === '/settings/user/get' && data.settingNames[0] === 'textStyling') {
+            return textStylingResponse ? textStylingResponse() : Promise.resolve({ status: 200, data: { textStyling } });
+        }
+        return Promise.resolve({ status: 200, data: {} });
+    });
+    globalThis.axios = { post, get: vi.fn(() => Promise.resolve({ data: {} })) };
+}
+
+async function open(options = {}) {
+    mockAxios(options);
+    vi.spyOn(ThemeService, 'setVuetifyTheme').mockImplementation(() => {});
+    const wrapper = mount(UserSettingsThemes, {
+        attachTo: document.body,
+        props: { language: 'german' },
+        global: {
+            plugins: [createVuetify({ components, directives })],
+            mocks: { $store: { commit } },
+        },
+    });
+    wrappers.push(wrapper);
+    await flushPromises();
+    await flushPromises();
+    return wrapper;
+}
+
+async function selectTheme(wrapper, theme) {
+    wrapper.findAllComponents({ name: 'VSelect' }).find((select) => select.element.closest('#theme-selection')).vm.$emit('update:modelValue', theme);
+    await flushPromises();
+}
+
+const colorTable = (wrapper) => wrapper.findAll('.theme-color-table').at(-1);
+const rows = (wrapper) => colorTable(wrapper).findAll('tbody tr');
+const hexInput = (row) => row.find('input[type="text"]');
+const swatch = (row) => row.findAll('td')[1].find('.v-card');
+const saveButton = (wrapper) => wrapper.findAll('button').find((button) => button.text().trim() === 'Save');
+const posts = () => post.mock.calls.filter(([url]) => url === '/settings/user/update').map(([, body]) => body.settings);
+
+// jsdom serialises the inline colour as rgb(); compare through the same parser.
+const rgb = (hex) => {
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = hex;
+    return probe.style.backgroundColor;
+};
+
+async function openPicker(wrapper, row) {
+    await swatch(row).trigger('click');
+    await flushPromises();
+    return wrapper.findComponent({ name: 'VColorPicker' });
+}
+
+async function save(wrapper) {
+    post.mockClear();
+    await saveButton(wrapper).trigger('click');
+    await flushPromises();
+}
+
+beforeEach(() => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    commit.mockClear();
+});
+
+afterEach(() => {
+    wrappers.forEach((wrapper) => wrapper.unmount());
+    wrappers = [];
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+});
+
+const themeNames = { light: 'lightTheme', dark: 'darkTheme', eink: 'einkTheme' };
+
+describe('picker and Hex field stay in sync', () => {
+    it.each(['light', 'dark', 'eink'])('shows a picked colour in Hex, swatch and picker in the %s theme', async (theme) => {
+        const wrapper = await open({ themes: fixtures.full });
+        await selectTheme(wrapper, theme);
+        const before = Object.fromEntries(Object.keys(themeNames).map((key) => [key, wrapper.vm[themeNames[key]].map((row) => row.value)]));
+        const row = rows(wrapper)[4];
+        const picker = await openPicker(wrapper, row);
+
+        expect(picker.exists()).toBe(true);
+        expect(picker.props('mode')).toBe('hex');
+
+        picker.vm.$emit('update:modelValue', '#C05D27');
+        await flushPromises();
+
+        expect(hexInput(row).element.value).toBe('#C05D27');
+        expect(swatch(row).element.style.backgroundColor).toBe(rgb('#C05D27'));
+        expect(wrapper.findComponent({ name: 'VColorPicker' }).props('modelValue')).toBe('#C05D27');
+
+        // no other row, and no other theme, moved
+        Object.keys(themeNames).forEach((key) => {
+            wrapper.vm[themeNames[key]].forEach((item, index) => {
+                const expected = key === theme && index === 4 ? '#C05D27' : before[key][index];
+                expect(item.value).toBe(expected);
+            });
+        });
+        rows(wrapper).forEach((other, index) => {
+            if (index !== 4) {
+                expect(hexInput(other).element.value).toBe(before[theme][index]);
+            }
+        });
+
+        // Save posts the picked value under that theme only
+        const name = wrapper.vm[themeNames[theme]][4].name;
+        await save(wrapper);
+        const saved = posts()[0].vuetifyThemes;
+        expect(saved[theme][name]).toBe('#C05D27');
+        Object.keys(themeNames).filter((key) => key !== theme).forEach((key) => {
+            expect(JSON.stringify(saved[key])).toBe(JSON.stringify(JSON.parse(fixtures.full)[key]));
+        });
+    });
+
+    it('moves picker and swatch when a valid Hex is typed, without a key release', async () => {
+        const wrapper = await open({ themes: fixtures.full });
+        const row = rows(wrapper)[0];
+        const picker = await openPicker(wrapper, row);
+
+        await hexInput(row).setValue('#123456');
+        await flushPromises();
+
+        expect(wrapper.findComponent({ name: 'VColorPicker' }).props('modelValue')).toBe('#123456');
+        expect(swatch(row).element.style.backgroundColor).toBe(rgb('#123456'));
+        expect(picker.exists()).toBe(true);
+    });
+
+    it('leaves picker, swatch and value alone for an invalid Hex and shows the message', async () => {
+        const wrapper = await open({ themes: fixtures.full });
+        const row = rows(wrapper)[0];
+        const before = wrapper.vm.lightTheme[0].value;
+        await openPicker(wrapper, row);
+
+        await hexInput(row).setValue('#12');
+        await flushPromises();
+
+        expect(wrapper.findComponent({ name: 'VColorPicker' }).props('modelValue')).toBe(before);
+        expect(swatch(row).element.style.backgroundColor).toBe(rgb(before));
+        expect(wrapper.vm.lightTheme[0].value).toBe(before);
+        expect(row.text()).toContain('Invalid hex value.');
+        expect(saveButton(wrapper).attributes('disabled')).toBeDefined();
+    });
+
+    it.each(['light', 'dark', 'eink'])('paints every swatch with its row value in the %s theme', async (theme) => {
+        const wrapper = await open({ themes: fixtures.full });
+        await selectTheme(wrapper, theme);
+        const items = wrapper.vm[themeNames[theme]];
+
+        expect(rows(wrapper)).toHaveLength(fullKeys.length);
+        rows(wrapper).forEach((row, index) => {
+            expect(swatch(row).element.style.backgroundColor).toBe(rgb(items[index].value));
+        });
+    });
+});
+
+describe('text styling colours table', () => {
+    it('paints its three swatches with the colours of the selected level', async () => {
+        const wrapper = await open({ themes: fixtures.full });
+        const table = wrapper.findAll('.theme-color-table')[0];
+        const cards = table.findAll('tbody tr').slice(0, 3).map((row) => row.find('.v-card'));
+        const vm = wrapper.findComponent({ name: 'UserSettingsTextStyling' }).vm;
+        const current = vm.textStyling[vm.selectedTheme][vm.selectedLevel];
+
+        expect(cards).toHaveLength(3);
+        expect(cards[0].element.style.backgroundColor).toBe(rgb(current.borderColor));
+        expect(cards[1].element.style.backgroundColor).toBe(rgb(current.textColor));
+        expect(cards[2].element.style.backgroundColor).toBe(rgb(current.backgroundColor));
+        expect(table.classes()).toContain('theme-color-table');
+        expect(colorTable(wrapper).classes()).toContain('theme-color-table');
+    });
+});
+
+describe('save keeps the stored bytes', () => {
+    const edited = (stored, theme, key, value) => {
+        const copy = JSON.parse(stored);
+        copy[theme][key] = value;
+        return JSON.stringify(copy);
+    };
+
+    it.each(Object.keys(fixtures))('posts the stored string unchanged for %s when nothing was edited', async (name) => {
+        const wrapper = await open({ themes: fixtures[name] });
+        await save(wrapper);
+
+        expect(posts()).toHaveLength(1);
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(fixtures[name]);
+    });
+
+    it.each(Object.keys(fixtures))('changes only the edited key for %s, and a repeated save is identical', async (name) => {
+        const wrapper = await open({ themes: fixtures[name] });
+        const row = rows(wrapper)[0];
+        const key = wrapper.vm.lightTheme[0].name;
+        await hexInput(row).setValue('#0A0B0C');
+        await flushPromises();
+
+        await save(wrapper);
+        const expected = edited(fixtures[name], 'light', key, '#0A0B0C');
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(expected);
+
+        await save(wrapper);
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(expected);
+
+        // reload with the posted payload: Hex shows the edited value
+        wrappers.pop().unmount();
+        const reloaded = await open({ themes: expected });
+        expect(hexInput(rows(reloaded)[0]).element.value).toBe('#0A0B0C');
+    });
+
+    it('writes the full palette when nothing is stored yet', async () => {
+        const wrapper = await open({ themes: null });
+        await save(wrapper);
+
+        const saved = posts()[0].vuetifyThemes;
+        expect(Object.keys(saved)).toEqual(['light', 'dark', 'eink']);
+        expect(Object.keys(saved.light)).toEqual(fullKeys);
+        expect(saved.light.background).toBe(defaultThemes.light.background);
+        expect(saved.dark.background).toBe(defaultThemes.dark.background);
+        expect(Object.keys(saved.eink)).toEqual(fullKeys);
+    });
+
+    it('resets only the clicked key to its default', async () => {
+        const wrapper = await open({ themes: fixtures.full });
+        const resetButton = rows(wrapper)[3].findAll('button')[0];
+        const key = wrapper.vm.lightTheme[3].name;
+        await hexInput(rows(wrapper)[1]).setValue('#0A0B0C');
+        await flushPromises();
+        const stored = JSON.parse(fixtures.full);
+        stored.light[key] = '#010203';
+        wrapper.vm.lightTheme[3].value = '#010203';
+        wrapper.vm.lightTheme[3].hex = '#010203';
+        await flushPromises();
+
+        await resetButton.trigger('click');
+        await flushPromises();
+        await save(wrapper);
+
+        const saved = posts()[0].vuetifyThemes;
+        const expected = JSON.parse(fixtures.full);
+        expected.light[wrapper.vm.lightTheme[1].name] = '#0A0B0C';
+        expected.light[key] = defaultThemes.light[key];
+        expect(JSON.stringify(saved)).toBe(JSON.stringify(expected));
+    });
+});
+
+describe('text styling is only posted after it was read', () => {
+    it('omits it when the read fails', async () => {
+        const wrapper = await open({
+            themes: fixtures.full,
+            textStylingResponse: () => Promise.reject({ response: { status: 500, data: {} } }),
+        });
+        await save(wrapper);
+
+        expect(posts()).toHaveLength(1);
+        expect('textStyling' in posts()[0]).toBe(false);
+        expect(JSON.stringify(posts()[0].vuetifyThemes)).toBe(fixtures.full);
+        expect(commit).not.toHaveBeenCalledWith('shared/setTextStylingSettings', expect.anything());
+    });
+
+    it('omits it when Save is pressed before the read resolves', async () => {
+        let resolve;
+        const wrapper = await open({
+            themes: fixtures.full,
+            textStylingResponse: () => new Promise((done) => { resolve = done; }),
+        });
+        await save(wrapper);
+        expect('textStyling' in posts()[0]).toBe(false);
+
+        resolve({ status: 200, data: { textStyling: customTextStyling } });
+        await flushPromises();
+        await save(wrapper);
+        expect(JSON.stringify(posts()[0].textStyling)).toBe(JSON.stringify(customTextStyling));
+    });
+
+    it('posts the edited styling after a successful read and an edit', async () => {
+        const wrapper = await open({ themes: fixtures.full });
+        const vm = wrapper.findComponent({ name: 'UserSettingsTextStyling' }).vm;
+        const level = vm.selectedLevel;
+        const theme = vm.selectedTheme;
+        vm.textStyling[theme][level].borderColor = '#0A0B0C';
+        vm.updateSampleTextStyling();
+        await flushPromises();
+        await save(wrapper);
+
+        const expected = JSON.parse(JSON.stringify(customTextStyling));
+        expected[theme][level].borderColor = '#0A0B0C';
+        expect(JSON.stringify(posts()[0].textStyling)).toBe(JSON.stringify(expected));
+    });
+});
