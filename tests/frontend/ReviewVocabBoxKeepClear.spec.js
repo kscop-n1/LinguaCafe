@@ -160,6 +160,21 @@ describe('floating vocabulary box that keeps clear of other elements', () => {
         expect(AREA_TOP + px('top')).toBe(MARGIN);
     });
 
+    it('counts the border of the text area, so that the box ends 8px above the obstacle on screen', async () => {
+        naturalHeight = 150;
+        addObstacle('#review-reveal-button', 502);
+        mountGroup();
+        Object.defineProperty(area, 'clientTop', { value: 1, configurable: true });
+        await openBox();
+
+        // the box starts 1px lower than the position in the area, because of the border
+        expect(AREA_TOP + 1 + px('top') + px('max-height')).toBe(502 - MARGIN);
+
+        // and it opens above with its bottom 25px above the word
+        await openBox({ wordTop: 380 });
+        expect(AREA_TOP + 1 + px('top') + 150).toBe(380 - GAP);
+    });
+
     it('opens above a short box right above the word', async () => {
         naturalHeight = 100;
         addObstacle('#review-reveal-button', 440);
