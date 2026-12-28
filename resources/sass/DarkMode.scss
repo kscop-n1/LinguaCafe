@@ -472,11 +472,17 @@
 }
 
 
+// page background belongs to the app root only
+#app .v-application.dark {
+    background: rgb(var(--v-theme-background));
+}
+
 // shared dark theme component contrast baseline
+// The overlay selector is only a prefix for the nested rules below. It matches
+// every themed element inside an overlay, so it must not carry a background.
 #app .v-application.dark,
 .v-overlay-container .v-theme--dark {
     color: rgb(var(--v-theme-text));
-    background: rgb(var(--v-theme-background));
 
     .text-text,
     .subheader,
