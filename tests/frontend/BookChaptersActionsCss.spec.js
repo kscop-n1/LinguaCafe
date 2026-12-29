@@ -4,6 +4,10 @@ import path from 'node:path';
 import postcss from 'postcss';
 import * as sass from 'sass';
 
+const PREFIX = '.book-chapters .book-chapters-table.v-table > .v-table__wrapper > table';
+const LIGHT_PREFIX = '.book-chapters .book-chapters-table.v-theme--light.v-table > .v-table__wrapper > table';
+const normalize = (selector) => selector.replace(/\s+/g, ' ').trim();
+
 describe('chapter table actions column rules', () => {
     const css = sass.compile(path.join(process.cwd(), 'resources/sass/Library/BookChapters.scss')).css;
     const root = postcss.parse(css);
@@ -20,6 +24,12 @@ describe('chapter table actions column rules', () => {
         rule.walkDecls(prop, (d) => { value = d.value; });
         return value;
     };
+    const decls = (rule) => {
+        const list = [];
+        rule.walkDecls((d) => list.push([d.prop, d.value]));
+        return list;
+    };
+    const selectors = (rule) => rule.selectors.map(normalize);
     const light = rules.filter((rule) => rule.selector.includes('.v-theme--light'));
     const wrap = rules.filter((rule) => decl(rule, 'overflow-wrap') !== undefined);
     const base = rules.filter((rule) => !rule.selector.includes('.v-theme--light') && decl(rule, 'position') === 'sticky');
@@ -34,27 +44,44 @@ describe('chapter table actions column rules', () => {
         }));
     });
 
-    it('R1 pins the actions cells with an opaque background and a left border', () => {
+    it('R1 pins the Actions header cell and every Actions row cell', () => {
         expect(base.length).toBe(1);
-        const rule = base[0];
-        expect(rule.selectors.length).toBe(2);
-        rule.selectors.forEach((selector) => expect(selector).toContain('.chapter-actions-column'));
-        expect(decl(rule, 'right')).toBe('0');
-        expect(decl(rule, 'background-color')).toBe('rgb(var(--v-theme-surface))');
-        expect(decl(rule, 'border-left')).toContain('thin solid');
+        expect(selectors(base[0])).toEqual([
+            `${PREFIX} > thead > tr > th.chapter-actions-column`,
+            `${PREFIX} > tbody > tr > td.chapter-actions-column`,
+        ]);
     });
 
-    it('R2 paints the light theme in the foreground colour', () => {
+    it('R1 is sticky at the right edge, above the scrolled cells, opaque and with a left border', () => {
+        expect(decls(base[0])).toEqual([
+            ['position', 'sticky'],
+            ['right', '0'],
+            ['z-index', '1'],
+            ['background-color', 'rgb(var(--v-theme-surface))'],
+            ['border-left', 'thin solid rgba(var(--v-border-color), var(--v-border-opacity))'],
+        ]);
+    });
+
+    it('R2 paints the light theme Actions header and row cells in the foreground colour', () => {
         expect(light.length).toBe(1);
-        light[0].selectors.forEach((selector) => expect(selector).toContain('.chapter-actions-column'));
-        expect(decl(light[0], 'background-color')).toBe('rgb(var(--v-theme-foreground))');
+        expect(selectors(light[0])).toEqual([
+            `${LIGHT_PREFIX} > thead > tr > th.chapter-actions-column`,
+            `${LIGHT_PREFIX} > tbody > tr > td.chapter-actions-column`,
+        ]);
+        expect(decls(light[0])).toEqual([
+            ['background-color', 'rgb(var(--v-theme-foreground))'],
+        ]);
     });
 
-    it('R3 lets the first column wrap anywhere', () => {
+    it('R3 lets the first header cell and the first row cell wrap anywhere', () => {
         expect(wrap.length).toBe(1);
-        expect(decl(wrap[0], 'overflow-wrap')).toBe('anywhere');
-        expect(wrap[0].selectors.length).toBe(2);
-        wrap[0].selectors.forEach((selector) => expect(selector).toContain(':first-child'));
+        expect(selectors(wrap[0])).toEqual([
+            `${PREFIX} > thead > tr > th:first-child`,
+            `${PREFIX} > tbody > tr > td:first-child`,
+        ]);
+        expect(decls(wrap[0])).toEqual([
+            ['overflow-wrap', 'anywhere'],
+        ]);
     });
 
     it('adds no sticky or overflow-wrap rule outside the media block', () => {
