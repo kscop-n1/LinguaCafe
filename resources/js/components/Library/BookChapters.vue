@@ -69,7 +69,7 @@
                 { title: 'Known', key: 'wordCount.known', align: 'center' },
                 { title: 'Highlighted', key: 'wordCount.highlighted', align: 'center' },
                 { title: 'New', key: 'wordCount.new', align: 'center' },
-                { title: 'Actions', key: 'actions', sortable: false, align: 'center', width: '96px' },
+                { title: 'Actions', key: 'actions', sortable: false, align: 'center', width: '96px', headerProps: { class: 'chapter-actions-column' }, cellProps: { class: 'chapter-actions-column' } },
             ]"
             :items="chapters"
             :loading="chaptersLoading"
