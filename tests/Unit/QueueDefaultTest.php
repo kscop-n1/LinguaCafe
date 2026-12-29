@@ -21,6 +21,10 @@ class QueueDefaultTest extends TestCase
     {
         $readme = file_get_contents(__DIR__ . '/../../config/README.md');
 
-        $this->assertStringContainsString('`QUEUE_CONNECTION` (Defaults to `redis`', $readme);
+        // The base README already said "Defaults to `redis` in production", so assert the wording only the corrected line has.
+        $this->assertStringContainsString(
+            '`QUEUE_CONNECTION` (Defaults to `redis`, the only connection Horizon processes;',
+            $readme
+        );
     }
 }
