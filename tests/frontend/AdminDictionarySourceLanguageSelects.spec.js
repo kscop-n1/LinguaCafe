@@ -163,3 +163,36 @@ describe('create dictionary dialogs: source language select', () => {
         });
     }
 });
+
+describe('create dictionary dialogs: flag images while the language list loads', () => {
+    const dialogs = [
+        { name: 'MyMemory', component: AdminMyMemoryDictionaryCreation },
+        { name: 'DeepL', component: AdminDeeplDictionaryCreation },
+        { name: 'custom API', component: AdminCustomApiDictionaryCreation },
+        { name: 'LibreTranslate', component: AdminLibreTranslateDictionaryCreation },
+    ];
+
+    for (const { name, component } of dialogs) {
+        it(`${name}: no flag image or undefined.png src exists until the languages have loaded`, async () => {
+            mockAxios();
+            let release;
+            const gate = new Promise((resolve) => { release = resolve; });
+            globalThis.axios.get = vi.fn((url) => gate.then(() => ({ data: responses[url] })));
+            const wrapper = mount(component, {
+                attachTo: document.body,
+                props: { language: 'german' },
+                global: { plugins: [createVuetify({ components, directives })] },
+            });
+            wrappers.push(wrapper);
+            await flushPromises();
+
+            expect(document.body.innerHTML).not.toContain('undefined.png');
+            expect(wrapper.findAll('img[src*="/images/flags/"]')).toHaveLength(0);
+
+            release();
+            await flushPromises();
+            expect(document.body.innerHTML).not.toContain('undefined.png');
+            expect(wrapper.findAll('img[src*="/images/flags/"]').length).toBeGreaterThan(0);
+        });
+    }
+});
