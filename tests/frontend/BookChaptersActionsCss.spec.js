@@ -42,7 +42,6 @@ describe('chapter table actions column rules', () => {
         expect(decl(rule, 'right')).toBe('0');
         expect(decl(rule, 'background-color')).toBe('rgb(var(--v-theme-surface))');
         expect(decl(rule, 'border-left')).toContain('thin solid');
-       
     });
 
     it('R2 paints the light theme in the foreground colour', () => {
