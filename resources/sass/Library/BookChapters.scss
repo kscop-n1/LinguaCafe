@@ -127,3 +127,27 @@
         min-width: 180px;
     }
 }
+
+// Below 1100px the Actions column stays pinned to the right edge of the
+// table scroller, and chapter names may wrap anywhere, so Actions is reachable
+// without horizontal scrolling.
+@media (max-width: 1099.98px) {
+    .book-chapters .book-chapters-table.v-table > .v-table__wrapper > table > thead > tr > th.chapter-actions-column,
+    .book-chapters .book-chapters-table.v-table > .v-table__wrapper > table > tbody > tr > td.chapter-actions-column {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background-color: rgb(var(--v-theme-surface));
+        border-left: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+    }
+
+    .book-chapters .book-chapters-table.v-theme--light.v-table > .v-table__wrapper > table > thead > tr > th.chapter-actions-column,
+    .book-chapters .book-chapters-table.v-theme--light.v-table > .v-table__wrapper > table > tbody > tr > td.chapter-actions-column {
+        background-color: rgb(var(--v-theme-foreground));
+    }
+
+    .book-chapters .book-chapters-table.v-table > .v-table__wrapper > table > thead > tr > th:first-child,
+    .book-chapters .book-chapters-table.v-table > .v-table__wrapper > table > tbody > tr > td:first-child {
+        overflow-wrap: anywhere;
+    }
+}
