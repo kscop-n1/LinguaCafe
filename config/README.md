@@ -38,5 +38,5 @@ Configures WebSockets routing for pushing real-time messages to the client.
 ## 2. Environment Variables (.env)
 Many configs depend on `.env` variables. Key keys include:
 * `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` (MySQL config)
-* `QUEUE_CONNECTION` (Defaults to `redis` in production, `sync` in testing)
+* `QUEUE_CONNECTION` (Defaults to `redis`, the only connection Horizon processes; an explicit value in `.env` still wins. `phpunit.xml` sets `sync` for testing)
 * `PYTHON_CONTAINER_NAME` (Defaults to `linguacafe-python-service`, defines spaCy parser hostname)

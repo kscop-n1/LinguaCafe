@@ -66,13 +66,13 @@
                     @update:model-value="validateForm();"
                 >
                     <template v-slot:selection="{ item }">
-                        <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                        <img v-if="item.raw.name" class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
                         <span class="text-capitalize">{{ item.raw.name }}</span>
                     </template>
                     <template v-slot:item="{ item, props }">
                         <v-list-item v-bind="props">
                             <template v-slot:prepend>
-                                <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                <img v-if="item.raw.name" class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
                             </template>
                             <template v-slot:title>
                                 <span class="text-capitalize">{{ item.raw.name }}</span>
@@ -109,13 +109,13 @@
                     @update:model-value="validateForm();"
                 >
                     <template v-slot:selection="{ item }">
-                        <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                        <img v-if="item.raw.name" class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
                         <span class="text-capitalize">{{ item.raw.name }}</span>
                     </template>
                     <template v-slot:item="{ item, props }">
                         <v-list-item v-bind="props">
                             <template v-slot:prepend>
-                                <img class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
+                                <img v-if="item.raw.name" class="mr-2 border" :src="'/images/flags/' + item.raw.name + '.png'" width="40" height="26">
                             </template>
                             <template v-slot:title>
                                 <span class="text-capitalize">{{ item.raw.name }}</span>
