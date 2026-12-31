@@ -228,8 +228,16 @@ describe('floating vocabulary box', () => {
         store = createStore({ modules: { vocabularyBox, hoverVocabularyBox } });
     });
 
+    // The component's own delayed scroll (450 ms) must not outlive the test: on a slow run it
+    // fired after the DOM was cleared or the environment torn down. Fake timers hold it back.
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    });
+
     afterEach(() => {
         wrapper?.unmount();
+        vi.clearAllTimers();
+        vi.useRealTimers();
         document.body.innerHTML = '';
         vi.unstubAllGlobals();
     });

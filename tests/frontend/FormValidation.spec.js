@@ -15,6 +15,17 @@ import AdminEditFontTypeDialog from '../../resources/js/components/Admin/AdminEd
 import AdminEditUserDialog from '../../resources/js/components/Admin/AdminEditUserDialog.vue';
 import ThemeService from '../../resources/js/services/ThemeService';
 
+// Validation needs distinct rows and themes, not the entire colour catalogue. Mounting
+// every production row (including its menus) dominated the 5 s test budget under load.
+// Keep multiple keys, including a help-menu key, to exercise row and theme isolation.
+vi.mock('../../resources/js/themes', () => ({
+    default: {
+        light: { background: '#F2F3F5', primary: '#AB8875', newWordBackground: '#FFFFFF' },
+        dark: { background: '#171717', primary: '#D1A58D', newWordBackground: '#252525' },
+        eink: { background: '#FFFFFF', primary: '#000000', newWordBackground: '#EEEEEE' },
+    },
+}));
+
 // The shared test setup replaces layout primitives with pass-through stubs.
 // These tests need the real Vuetify form, inputs and buttons.
 config.global.stubs = {};
@@ -78,7 +89,9 @@ beforeEach(() => {
     mockAxios();
 });
 
-afterEach(() => {
+afterEach(async () => {
+    // Let pending validation settle before unmounting, so a late callback never finds a torn-down form.
+    await flushPromises();
     wrappers.forEach((wrapper) => wrapper.unmount());
     wrappers = [];
     document.body.innerHTML = '';
@@ -558,7 +571,6 @@ describe('ChangePasswordDialog', () => {
 describe('UserSettingsThemes', () => {
     let setVuetifyTheme;
     const commit = vi.fn();
-    const originalSetting = {};
 
     async function open() {
         mockAxios((url) => Promise.resolve({ status: 200, data: url === '/settings/user/get' ? { vuetifyThemes: null } : {} }));
@@ -619,7 +631,14 @@ describe('UserSettingsThemes', () => {
         await saveButton(wrapper).trigger('click');
         await flushPromises();
 
-        expect(postsTo('/settings/user/update')).toHaveLength(1);
+        expect(postsTo('/settings/user/update')).toEqual([[
+            '/settings/user/update',
+            { settings: { vuetifyThemes: {
+                light: { background: '#123456', primary: '#AB8875', newWordBackground: '#FFFFFF' },
+                dark: { background: '#171717', primary: '#D1A58D', newWordBackground: '#252525' },
+                eink: { background: '#FFFFFF', primary: '#000000', newWordBackground: '#EEEEEE' },
+            } } },
+        ]]);
         expect(savedColors().light[name]).toBe('#123456');
         expect(Object.keys(savedColors())).toEqual(['light', 'dark', 'eink']);
         expect(commit).toHaveBeenCalledWith('shared/setVuetifyThemeSettings', savedColors());
